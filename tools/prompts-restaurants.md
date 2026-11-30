@@ -35,3 +35,9 @@ Chinois : raviolis vapeur, rouleau de printemps, riz cantonais, boîte de nouill
 Indien : curry, naan, samosa, riz basmati, lassi mangue, dosa, tandoori, palak paneer, gulab jamun. Salle : safran et violet, arches, lampes en cuivre.
 Kebab : pita kebab, falafels, houmous, salade grecque, souvlaki, baklava, olives, thé à la menthe, grenade. Salle : faïence bleue, broche, lampes orientales.
 Si Gemini répond « je ne suis qu'une IA basée sur du texte » : commencer par « Génère une image, » ou Réessayer.
+
+## 8. Fruits de mer, Coréen, Glacier (faits : assets/r8, r9, r10)
+
+Fruits de mer : homard, crevettes, huîtres, moules, crabe, calamars frits, poisson grillé, Saint-Jacques, saumon. Salle : bois bleu et blanc, filets, hublot.
+Coréen : bibimbap, kimchi, tteokbokki, kimbap, poulet frit, pajeon, lait banane, odeng, hotteok. Salle : bois clair, hanji, guirlandes, jarres.
+Glacier : cornet 3 boules, banana split, esquimau, sorbet citron, glace arc-en-ciel, sundae, gaufre, mochis, pot menthe chocolat. Salle : rayures rose et menthe, vitrine, auvent.
