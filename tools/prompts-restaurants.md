@@ -41,3 +41,10 @@ Si Gemini répond « je ne suis qu'une IA basée sur du texte » : commencer par
 Fruits de mer : homard, crevettes, huîtres, moules, crabe, calamars frits, poisson grillé, Saint-Jacques, saumon. Salle : bois bleu et blanc, filets, hublot.
 Coréen : bibimbap, kimchi, tteokbokki, kimbap, poulet frit, pajeon, lait banane, odeng, hotteok. Salle : bois clair, hanji, guirlandes, jarres.
 Glacier : cornet 3 boules, banana split, esquimau, sorbet citron, glace arc-en-ciel, sundae, gaufre, mochis, pot menthe chocolat. Salle : rayures rose et menthe, vitrine, auvent.
+
+## 9. Tapas, Thaï, Bar à fruits (faits : assets/r11, r12, r13)
+
+Tapas : paella, churros, tortilla, gaspacho, jambon, croquetas, pan con tomate, piments de padrón, crème catalane. Salle : murs blancs, faïence, jambons suspendus, éventails.
+Thaï : pad thaï, curry vert, tom yum, satay, riz gluant mangue, rouleaux frais, thé glacé, noix de coco, som tam. Salle : teck, tentures dorées, lanternes, éléphants.
+Bar à fruits : pastèque, açaï, smoothie vert, brochette de fruits, ananas, fraises, jus d'orange, raisin, bananes. Salle : jaune et menthe, plantes, caisses de fruits.
+La discussion « Planche de sprites » est devenue trop longue (Gemini refusait toutes les images) : nouvelle discussion « Sprites de jeu », style décrit en entier dans le prompt.
