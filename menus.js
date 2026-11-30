@@ -13,6 +13,7 @@ const SAVE = Object.assign({
   deco: {},            // déco utilisée
   seen: false,         // écran titre déjà vu
   sound: true,
+  daily: {day: 0, last: ''},   // cadeau du jour : jours déjà pris dans la série, date du dernier pris
 }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
 SAVE.inv = [0,1,2,3].map(i => SAVE.inv[i] || 0);
 function saveGame(){ localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); }
@@ -199,6 +200,7 @@ function drawIconButton(x, y, kind){
   ctx.save(); ctx.strokeStyle = '#5a2e12'; ctx.fillStyle = '#5a2e12'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (kind === 'cart'){ ctx.beginPath(); ctx.moveTo(x-11,y-8); ctx.lineTo(x-7,y-8); ctx.lineTo(x-4,y+5); ctx.lineTo(x+8,y+5); ctx.lineTo(x+10,y-4); ctx.lineTo(x-6,y-4); ctx.stroke(); ctx.beginPath(); ctx.arc(x-3,y+10,2,0,7); ctx.arc(x+7,y+10,2,0,7); ctx.fill(); }
   else if (kind === 'back'){ ctx.beginPath(); ctx.moveTo(x+4,y-9); ctx.lineTo(x-5,y); ctx.lineTo(x+4,y+9); ctx.stroke(); }
+  else if (kind === 'gift'){ roundRect(x-10, y-3, 20, 13, 2); ctx.stroke(); roundRect(x-12, y-8, 24, 6, 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y-8); ctx.lineTo(x, y+10); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x-4, y-11, 4, 3, 0.4, 0, 7); ctx.ellipse(x+4, y-11, 4, 3, -0.4, 0, 7); ctx.stroke(); }
   else if (kind === 'pause'){ roundRect(x-7, y-9, 5, 18, 1.5); ctx.fill(); roundRect(x+2, y-9, 5, 18, 1.5); ctx.fill(); }
   else { // son
     ctx.beginPath(); ctx.moveTo(x-10,y-4); ctx.lineTo(x-5,y-4); ctx.lineTo(x+1,y-10); ctx.lineTo(x+1,y+10); ctx.lineTo(x-5,y+4); ctx.lineTo(x-10,y+4); ctx.closePath(); ctx.fill();
@@ -274,8 +276,93 @@ function drawMap(){
   // barre du haut
   ctx.fillStyle = '#7a4a28'; ctx.fillRect(0, 0, W, 50);
   ctx.fillStyle = '#fff'; ctx.font = '900 22px system-ui'; ctx.textAlign = 'left'; ctx.fillText('Restaurants', 16, 33); ctx.textAlign = 'center';
+  drawIconButton(GIFT_BTN.x, GIFT_BTN.y, 'gift');
+  if (!dailyNow().taken){ ctx.fillStyle = '#e23a2a'; ctx.beginPath(); ctx.arc(GIFT_BTN.x+14, GIFT_BTN.y-14, 7 + Math.sin(MENU.t*6), 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
   drawIconButton(232, 26, 'sound'); drawIconButton(280, 26, 'cart');
-  drawCoinsBox(358, 25, SAVE.coins);
+  drawCoinsBox(358, 25, SAVE.coins - giftCoinsLeft(), MENU.gift && MENU.gift.pulse);
+  if (MENU.gift) drawGift();
+}
+
+// ---------- cadeau du jour (maquettes recompense-jour v1 : J2 bouton dans la barre, C1 calendrier 7 jours, R1 un jour sauté = retour au jour 1) ----------
+const GIFT_BTN = {x: 184, y: 26};
+const DAILY = [
+  {coins: 20}, {inv: 0, icon: 'undo'}, {coins: 40}, {inv: 1, icon: 'shuffle'}, {coins: 60}, {inv: 2, icon: 'return'}, {coins: 100, belt: 1},
+];
+const dayKey = d => `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+// idx : la case du jour ; taken : déjà prise aujourd'hui
+function dailyNow(){
+  const now = new Date(), today = dayKey(now), yest = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate()-1));
+  const D = SAVE.daily;
+  if (D.last === today) return {idx: D.day - 1, taken: true};
+  if (D.last === yest) return {idx: D.day % 7, taken: false};
+  return {idx: 0, taken: false};
+}
+function giftCoinsLeft(){
+  const G = MENU.gift; if (!G || G.takeAt == null || !G.gain) return 0;
+  return G.gain - Math.min(G.gain, Math.floor(Math.max(0, (MENU.t - G.takeAt - 0.15) / 1.1) * G.gain));
+}
+function openGift(){ MENU.gift = {t0: MENU.t, takeAt: null, closeAt: null, gain: 0, pulse: 0}; sfx('tap'); }
+function takeGift(){
+  const G = MENU.gift, d = dailyNow(); if (d.taken) return;
+  const r = DAILY[d.idx];
+  if (r.coins) SAVE.coins += r.coins;
+  if (r.inv != null) SAVE.inv[r.inv] += 1;
+  if (r.belt) SAVE.inv[3] += r.belt;
+  SAVE.daily = {day: d.idx + 1, last: dayKey(new Date())};
+  saveGame(); sfx('bonus');
+  G.takeAt = MENU.t; G.gain = r.coins || 0; G.closeAt = MENU.t + (G.gain ? 1.5 : 0.9);
+}
+const giftPop = p => p < 0.7 ? (p/0.7)*1.12 : 1.12 - (p-0.7)/0.3*0.12;
+function drawGiftCell(i, st){
+  const r = i < 4 ? {x: 50 + i*77, y: 216, w: 70, h: 104} : i < 6 ? {x: 50 + (i-4)*77, y: 332, w: 70, h: 104} : {x: 204, y: 332, w: 147, h: 104};
+  const d = DAILY[i], cx = r.x + r.w/2, cy = r.y + r.h/2;
+  ctx.save();
+  if (st === 'today'){ const k = 1 + Math.sin(MENU.t*5.5)*0.04; ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-cx, -cy); }
+  ctx.fillStyle = st === 'today' ? '#fff7c8' : '#e8cfa4'; roundRect(r.x, r.y, r.w, r.h, 10); ctx.fill();
+  ctx.strokeStyle = st === 'today' ? '#e88a10' : '#5a3a22'; ctx.lineWidth = st === 'today' ? 4 : 2.5; ctx.stroke();
+  ctx.fillStyle = '#7a4a28'; ctx.font = '800 13px system-ui'; ctx.fillText(`Jour ${i+1}`, cx, r.y + 18);
+  if (d.belt){ drawCoin(cx-34, r.y+52, 15); drawCoin(cx-20, r.y+48, 15); ctx.fillStyle = '#5a2e12'; ctx.font = '900 17px system-ui'; ctx.fillText('+', cx+2, r.y+56); drawSprite(foodKey(0), cx+12, r.y+30, 38, 38); }
+  else if (d.coins) drawCoin(cx, r.y + 52, 15);
+  else { drawSprite('button', cx-19, r.y+33, 38, 40); ctx.save(); ctx.translate(cx, r.y+52); ctx.scale(0.85, 0.85); drawBonusIcon(d.icon, 0, 0); ctx.restore(); }
+  ctx.fillStyle = '#3a2416'; ctx.font = '900 16px system-ui'; ctx.fillText(d.belt ? '100 + Tapis +4' : d.coins ? d.coins : '×1', cx, r.y + 92);
+  if (st === 'taken'){
+    ctx.fillStyle = 'rgba(58,36,22,0.55)'; roundRect(r.x, r.y, r.w, r.h, 10); ctx.fill();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2f6a1c'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(cx-14, r.y+52); ctx.lineTo(cx-4, r.y+62); ctx.lineTo(cx+16, r.y+40); ctx.stroke();
+    ctx.strokeStyle = '#5cbf3a'; ctx.lineWidth = 4; ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawGift(){
+  const G = MENU.gift, d = dailyNow();
+  if (G.closeAt != null && MENU.t > G.closeAt + 0.35){ MENU.gift = null; return; }
+  const p = G.closeAt != null && MENU.t > G.closeAt ? 1 - (MENU.t - G.closeAt)/0.35 : Math.min(1, (MENU.t - G.t0)/0.35);
+  ctx.fillStyle = `rgba(30,18,10,${0.7*Math.min(1, p*2)})`; ctx.fillRect(0, 0, W, H);
+  const s = giftPop(Math.max(0, p));
+  ctx.save(); ctx.translate(W/2, 360); ctx.scale(s, s); ctx.translate(-W/2, -360);
+  ctx.fillStyle = '#a8703f'; roundRect(24, 150, W-48, 440, 20); ctx.fill(); ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#f4e3c4'; roundRect(38, 196, W-76, 380, 14); ctx.fill();
+  drawTitleText('Cadeau du jour', W/2, 184, 34);
+  for (let i=0;i<7;i++) drawGiftCell(i, i < d.idx || (i === d.idx && d.taken) ? 'taken' : i === d.idx ? 'today' : 'next');
+  drawButton(90, 474, 220, 70, d.taken && G.takeAt == null ? 'Fermer' : 'Prendre', 24);
+  ctx.restore();
+  // pièces qui volent vers le compteur
+  if (G.takeAt != null && G.gain){
+    const f = (MENU.t - G.takeAt - 0.15) / 1.1;
+    G.pulse = f > 0 && f < 1.1 ? Math.abs(Math.sin(f*20))*0.5 : 0;
+    for (let k=0;k<8;k++){
+      const q = (f - k*0.07)/0.5; if (q <= 0 || q >= 1) continue;
+      const sx = W/2 + (k-3.5)*18, sy = 470, e = q*q;
+      drawCoin(sx + (362 - sx)*e, sy + (25 - sy)*e - Math.sin(Math.PI*q)*70, 10);
+    }
+  }
+}
+function giftTap(x, y){
+  const G = MENU.gift;
+  if (G.takeAt != null || G.closeAt != null) return;
+  const onBtn = x > 90 && x < 310 && y > 474 && y < 544, outside = x < 24 || x > W-24 || y < 150 || y > 590;
+  if (dailyNow().taken){ if (onBtn || outside){ G.closeAt = MENU.t; sfx('tap'); } return; }
+  if (onBtn) takeGift();
 }
 
 // ---------- boutique (B1) ----------
@@ -424,7 +511,9 @@ function menuTap(x, y){
   if (MENU.scene === 'shop') return shopTap(x, y);
   if (MENU.scene === 'end') return endTap(x, y);
   if (MENU.scene === 'map'){
+    if (MENU.gift) return giftTap(x, y);
     if (y < 50){
+      if (Math.hypot(x-GIFT_BTN.x, y-GIFT_BTN.y) < 22){ openGift(); return; }
       if (Math.hypot(x-232, y-26) < 22){ SAVE.sound = !SAVE.sound; saveGame(); music.apply(); return; }
       if (Math.hypot(x-280, y-26) < 22){ MENU.scene = 'shop'; return; }
       return;
@@ -444,7 +533,7 @@ function menuTap(x, y){
 // défilement de la carte au doigt : un tap n'est compté que si le doigt n'a presque pas bougé
 cv.addEventListener('pointerdown', e => { if (MENU.scene === 'map') MENU.drag = {y: e.clientY, s: MENU.scroll, moved: false}; }, true);
 cv.addEventListener('pointermove', e => {
-  const D = MENU.drag; if (!D || MENU.scene !== 'map') return;
+  const D = MENU.drag; if (!D || MENU.scene !== 'map' || MENU.gift) return;
   const k = W / cv.getBoundingClientRect().width, dy = (e.clientY - D.y) * k;
   if (Math.abs(dy) > 6) D.moved = true;
   if (D.moved){ const max = Math.max(0, mapLayout().height - (H - MAP_TOP)); MENU.scroll = Math.max(0, Math.min(max, D.s - dy)); }
@@ -453,14 +542,14 @@ addEventListener('pointerup', () => { MENU.drag = null; });
 // le tap de la carte part au relâché pour ne pas lancer un niveau en faisant défiler
 const _menuTap = menuTap;
 menuTap = function(x, y){
-  if (MENU.scene === 'map' && y >= 50){ MENU.pendingTap = {x, y}; return; }
+  if (MENU.scene === 'map' && y >= 50 && !MENU.gift){ MENU.pendingTap = {x, y}; return; }
   _menuTap(x, y);
 };
 cv.addEventListener('pointerup', e => {
   const P = MENU.pendingTap; MENU.pendingTap = null;
   if (P && MENU.scene === 'map' && !(MENU.drag && MENU.drag.moved)) _menuTap(P.x, P.y);
 }, true);
-addEventListener('wheel', e => { if (MENU.scene === 'map'){ const max = Math.max(0, mapLayout().height - (H - MAP_TOP)); MENU.scroll = Math.max(0, Math.min(max, MENU.scroll + e.deltaY*0.5)); } });
+addEventListener('wheel', e => { if (MENU.scene === 'map' && !MENU.gift){ const max = Math.max(0, mapLayout().height - (H - MAP_TOP)); MENU.scroll = Math.max(0, Math.min(max, MENU.scroll + e.deltaY*0.5)); } });
 
 // ---------- musique d'ambiance (jouée par le jeu) ----------
 const music = (() => {

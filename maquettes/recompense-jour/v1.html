@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sushi Tapis : récompense du jour</title>
+<link rel="stylesheet" href="../common/mock.css">
+<style>
+.rj-scr { position:absolute; inset:0; background:#000; display:flex; align-items:center; justify-content:center; }
+.rj-scr canvas { width:346px; height:623px; display:block; }
+.rj-bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 0; background:var(--bg); }
+.rj-bar button { font:600 13px system-ui; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:inherit; cursor:pointer; }
+.rj-bar button.rj-on { background:#ffd36a; color:#5a2e12; border-color:#ffd36a; }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>Récompense du jour</h1>
+  <p><b>Référence</b> (de mémoire, pas revues aujourd'hui) : Candy Crush Saga, une roue à faire tourner une fois par jour pour gagner un bonus. Beaucoup de jeux mobiles (Homescapes, Subway Surfers) ont un calendrier de 7 jours dont les cadeaux grossissent, avec un gros cadeau le jour 7. D'autres ont un coffre qu'on touche pour l'ouvrir.</p>
+  <p><b>Aujourd'hui</b> : rien. On gagne des pièces seulement en servant des clients et avec les étoiles. Le jeu ne retient pas le dernier jour joué.</p>
+  <p><b>La scène</b> : tu ouvres le jeu le matin dans le bus, pour la 3<sup>e</sup> fois de suite cette semaine. Tu as 245 pièces.</p>
+  <p><b>Sans question</b> : un nouveau cadeau à minuit (heure du téléphone). Il est gardé dans la sauvegarde avec le reste. Les pièces volent jusqu'au compteur comme en partie, avec le son des bonus. Après le jour 7, on repart au jour 1.</p>
+</header>
+
+<div class="rj-bar" id="rj-bar">
+  <button data-m="loop" class="rj-on">▶ En boucle</button>
+  <button data-m="arrive">Arrivée</button>
+  <button data-m="open">Le cadeau s'ouvre</button>
+  <button data-m="tap">Le tap</button>
+  <button data-m="fly">Les pièces volent</button>
+  <button data-m="after">Après</button>
+  <button data-m="slow">Ralenti</button>
+</div>
+
+<section data-forme="J1 J2 J3">
+  <h2>Où on reçoit le cadeau</h2>
+  <p>Le cadeau est dessiné comme le calendrier (C1).</p>
+  <div class="row">
+    <div class="variant" data-id="J1">
+      <div class="vhead"><span class="vid">J1</span><span class="vname">Il s'ouvre tout seul sur la carte (par défaut)</span></div>
+      <p class="vdesc">Après JOUER, la première fois de la journée, la fenêtre s'ouvre tout de suite. On ne peut pas la rater.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-place="J1" data-content="C1"></canvas></div></div>
+    </div>
+    <div class="variant" data-id="J2">
+      <div class="vhead"><span class="vid">J2</span><span class="vname">Un bouton cadeau dans la barre de la carte</span></div>
+      <p class="vdesc">Un cadeau avec un point rouge à côté du son et de la boutique. Il s'ouvre quand on le touche.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-place="J2" data-content="C1"></canvas></div></div>
+    </div>
+    <div class="variant" data-id="J3">
+      <div class="vhead"><span class="vid">J3</span><span class="vname">Un cadeau sur l'écran titre</span></div>
+      <p class="vdesc">Un paquet qui saute à côté du chef, au-dessus de JOUER. On le prend avant d'aller sur la carte.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-place="J3" data-content="C1"></canvas></div></div>
+    </div>
+  </div>
+</section>
+
+<section data-suit id="rj-quoi">
+  <h2>Ce qu'on gagne</h2>
+  <p>Tes pièces : 245.</p>
+  <div class="row">
+    <div class="variant" data-id="C1">
+      <div class="vhead"><span class="vid">C1</span><span class="vname">Calendrier de 7 jours (par défaut)</span></div>
+      <p class="vdesc">Le cadeau grossit chaque jour, avec un gros cadeau le 7<sup>e</sup> jour : 100 pièces et un Tapis +4. Tu sais à l'avance ce que tu vas gagner.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-place="J1" data-content="C1"></canvas></div></div>
+    </div>
+    <div class="variant" data-id="C2">
+      <div class="vhead"><span class="vid">C2</span><span class="vname">Coffre surprise</span></div>
+      <p class="vdesc">On touche le coffre : il tremble, s'ouvre et donne au hasard 20 à 100 pièces ou un bonus.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-place="J1" data-content="C2"></canvas></div></div>
+    </div>
+    <div class="variant" data-id="C3">
+      <div class="vhead"><span class="vid">C3</span><span class="vname">Roue à faire tourner</span></div>
+      <p class="vdesc">Un tour de roue par jour. Elle s'arrête sur des pièces ou sur un bonus.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-place="J1" data-content="C3"></canvas></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Si on saute un jour (calendrier C1 seulement)</h2>
+  <p>Tu as pris tes cadeaux lundi, mardi et mercredi, tu n'as pas joué jeudi, et tu reviens vendredi.</p>
+  <div class="row">
+    <div class="variant" data-id="R1">
+      <div class="vhead"><span class="vid">R1</span><span class="vname">La série repart au jour 1</span></div>
+      <p class="vdesc">Ça pousse à revenir chaque jour, mais on perd le gros cadeau du jour 7 dès qu'on oublie un jour.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-rule="R1"></canvas></div></div>
+    </div>
+    <div class="variant" data-id="R2">
+      <div class="vhead"><span class="vid">R2</span><span class="vname">On reprend où on en était (par défaut)</span></div>
+      <p class="vdesc">Le jour 4 attend : on ne perd rien, on reçoit juste ses cadeaux plus tard.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-rule="R2"></canvas></div></div>
+    </div>
+    <div class="variant" data-id="R3">
+      <div class="vhead"><span class="vid">R3</span><span class="vname">Les jours de la semaine</span></div>
+      <p class="vdesc">Lundi à dimanche. Un jour sauté est perdu, mais le gros cadeau du dimanche reste là.</p>
+      <div class="phone"><div class="rj-scr"><canvas data-rule="R3"></canvas></div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="send">
+  <label for="global">Autre chose à me dire ?</label>
+  <textarea id="global" placeholder="…"></textarea>
+  <button id="send">Envoyer mes retours à Claude</button>
+</footer>
+
+<script>
+(() => {
+  const W = 400, H = 720;
+  const IM = {};
+  ['bg','button','chef0','r1bg','r2bg','pizza'].forEach(k => { const i = new Image(); i.src = 'img/' + k + '.png'; IM[k] = i; });
+  const ICONS = {
+    undo: ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11'],
+    shuffle: ['m18 14 4 4-4 4', 'm18 2 4 4-4 4', 'M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22', 'M2 6h1.972a4 4 0 0 1 3.4 1.9l.3.5', 'M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45'],
+    return: ['m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21', 'M22 21H7', 'm5 11 9 9'],
+  };
+  const PATHS = Object.fromEntries(Object.entries(ICONS).map(([k,v]) => [k, v.map(d => new Path2D(d))]));
+  const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
+  const ease = p => 1 - Math.pow(1 - clamp(p), 3);
+  const pop = p => { p = clamp(p); return p < 0.7 ? (p/0.7)*1.12 : 1.12 - (p-0.7)/0.3*0.12; };
+
+  // ---------- dessin du jeu (copié de index.html / menus.js) ----------
+  let ctx;
+  const rr = (x,y,w,h,r) => { ctx.beginPath(); ctx.roundRect(x,y,w,h,r); };
+  function sprite(k, x, y, w, h){ const i = IM[k]; if (i && i.complete && i.naturalWidth){ ctx.drawImage(i, x, y, w, h); return true; } return false; }
+  function coin(x, y, r){
+    const g = ctx.createRadialGradient(x-r*0.3, y-r*0.3, 1, x, y, r);
+    g.addColorStop(0, '#fff3a0'); g.addColorStop(0.6, '#f2b81c'); g.addColorStop(1, '#b07a10');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#8a5a10'; ctx.lineWidth = Math.max(1.5, r*0.2); ctx.stroke();
+  }
+  function coinsBox(x, y, n, pulse){
+    const s = 1 + (pulse||0)*0.15;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(58,36,22,0.88)'; rr(-34, -14, 70, 28, 9); ctx.fill();
+    coin(-18, 0, 9);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'left'; ctx.fillText(n, -5, 5); ctx.textAlign = 'center';
+    ctx.restore();
+  }
+  function button(x, y, w, h, label, size){
+    if (!sprite('button', x-3, y-3, w+6, h+8)){ ctx.fillStyle = '#ffd36a'; rr(x, y, w, h, 12); ctx.fill(); }
+    ctx.fillStyle = '#5a2e12'; ctx.font = `800 ${size}px system-ui`; ctx.fillText(label, x + w/2, y + h/2 + size*0.36);
+  }
+  function titleText(t, x, y, size){
+    ctx.font = `900 ${size}px system-ui`; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = size*0.16; ctx.strokeText(t, x, y + size*0.1); ctx.strokeText(t, x, y);
+    ctx.fillStyle = '#ffd36a'; ctx.fillText(t, x, y);
+  }
+  function bonusIcon(kind, x, y, s){
+    s = s || 1;
+    ctx.save(); ctx.translate(x-14*s, y-14*s); ctx.scale(28/24*s, 28/24*s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; PATHS[kind].forEach(p => ctx.stroke(p));
+    ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = 2.6; PATHS[kind].forEach(p => ctx.stroke(p));
+    ctx.restore();
+  }
+  function iconBtn(x, y, kind, dot){
+    sprite('button', x-20, y-20, 40, 42);
+    ctx.save(); ctx.strokeStyle = '#5a2e12'; ctx.fillStyle = '#5a2e12'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (kind === 'cart'){ ctx.beginPath(); ctx.moveTo(x-11,y-8); ctx.lineTo(x-7,y-8); ctx.lineTo(x-4,y+5); ctx.lineTo(x+8,y+5); ctx.lineTo(x+10,y-4); ctx.lineTo(x-6,y-4); ctx.stroke(); ctx.beginPath(); ctx.arc(x-3,y+10,2,0,7); ctx.arc(x+7,y+10,2,0,7); ctx.fill(); }
+    else if (kind === 'gift'){ rr(x-10, y-3, 20, 13, 2); ctx.stroke(); rr(x-12, y-8, 24, 6, 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y-8); ctx.lineTo(x, y+10); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x-4, y-11, 4, 3, 0.4, 0, 7); ctx.ellipse(x+4, y-11, 4, 3, -0.4, 0, 7); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(x-10,y-4); ctx.lineTo(x-5,y-4); ctx.lineTo(x+1,y-10); ctx.lineTo(x+1,y+10); ctx.lineTo(x-5,y+4); ctx.lineTo(x-10,y+4); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(x+2,y,6,-0.8,0.8); ctx.stroke(); ctx.beginPath(); ctx.arc(x+2,y,11,-0.8,0.8); ctx.stroke(); }
+    ctx.restore();
+    if (dot){ ctx.fillStyle = '#e23a2a'; ctx.beginPath(); ctx.arc(x+14, y-14, 6 + dot, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+  function star(x, y, r){
+    ctx.beginPath(); for (let k=0;k<10;k++){ const q = k%2 ? r*0.5 : r, a = -Math.PI/2 + k*Math.PI/5; ctx.lineTo(x+Math.cos(a)*q, y+Math.sin(a)*q); } ctx.closePath();
+    ctx.fillStyle = '#ffd23c'; ctx.fill(); ctx.strokeStyle = '#6a3410'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  function bg(dim){
+    const i = IM.bg; if (i.complete && i.naturalWidth){ const s = Math.max(W/i.width, H/i.height); ctx.drawImage(i, (W-i.width*s)/2, 0, i.width*s, i.height*s); } else { ctx.fillStyle = '#c4834a'; ctx.fillRect(0,0,W,H); }
+    if (dim){ ctx.fillStyle = `rgba(30,18,10,${dim})`; ctx.fillRect(0,0,W,H); }
+  }
+  function map(coins, pulse, gift, giftDot){
+    ctx.fillStyle = '#7a4a28'; ctx.fillRect(0,0,W,H);
+    [['bg','Sushi','30 / 30'],['r1bg','Pizzeria','27 / 30'],['r2bg','Pâtisserie','9 / 30']].forEach(([k, name, st], i) => {
+      const x = 16, y = 64 + i*164, w = W-32, h = 150, im = IM[k];
+      ctx.save(); rr(x, y, w, h, 16); ctx.clip();
+      if (im.complete && im.naturalWidth){ const s = w/im.width; ctx.drawImage(im, 0, im.height*0.18, im.width, h/s, x, y, w, h); }
+      const g = ctx.createLinearGradient(0, y+h-60, 0, y+h); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.6)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+      ctx.restore();
+      ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 4; rr(x, y, w, h, 16); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '900 24px system-ui'; ctx.textAlign = 'left'; ctx.fillText(name, x+14, y+h-14);
+      ctx.textAlign = 'right'; ctx.font = '800 16px system-ui'; ctx.fillText(st, x+w-14, y+h-15); ctx.textAlign = 'center';
+    });
+    ctx.fillStyle = '#7a4a28'; ctx.fillRect(0, 0, W, 50);
+    ctx.fillStyle = '#fff'; ctx.font = '900 22px system-ui'; ctx.textAlign = 'left'; ctx.fillText('Restaurants', 16, 33); ctx.textAlign = 'center';
+    if (gift) iconBtn(184, 26, 'gift', giftDot);
+    iconBtn(232, 26, 'sound'); iconBtn(280, 26, 'cart');
+    coinsBox(358, 25, coins, pulse);
+  }
+  function title(t, giftHop){
+    bg(0.35);
+    titleText('SUSHI', W/2, 170, 64); titleText('TAPIS', W/2, 238, 64);
+    sprite('chef0', W/2-110, 270 + Math.sin(t/500)*4, 220, 220);
+    if (giftHop !== null) giftBox(318, 470 - giftHop, 1);
+    button(W/2-110, 550, 220, 80, 'JOUER', 30);
+  }
+  function giftBox(x, y, s){
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+    ctx.fillStyle = '#e23a2a'; rr(-26, -22, 52, 40, 5); ctx.fill(); ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.fillStyle = '#ff5a40'; rr(-30, -34, 60, 14, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd36a'; ctx.fillRect(-6, -34, 12, 52); ctx.strokeRect(-6, -34, 12, 52);
+    ctx.beginPath(); ctx.ellipse(-10, -40, 10, 7, 0.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(10, -40, 10, 7, -0.5, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function finger(x, y, p){ // anneau du doigt qui touche
+    if (p <= 0 || p >= 1) return;
+    ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 14 + p*26, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 0.5*(1-p); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.fill(); ctx.restore();
+  }
+  function panel(p, label){
+    ctx.fillStyle = `rgba(30,18,10,${0.7*clamp(p*2)})`; ctx.fillRect(0,0,W,H);
+    const s = pop(p);
+    ctx.save(); ctx.translate(W/2, 360); ctx.scale(s, s); ctx.translate(-W/2, -360);
+    ctx.fillStyle = '#a8703f'; rr(24, 150, W-48, 440, 20); ctx.fill(); ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#f4e3c4'; rr(38, 196, W-76, 380, 14); ctx.fill();
+    titleText(label || 'Cadeau du jour', W/2, 184, 34);
+    return s;
+  }
+
+  // ---------- calendrier ----------
+  const DAYS = [
+    {n:'20', c:true}, {ic:'undo', n:'×1'}, {n:'40', c:true}, {ic:'shuffle', n:'×1'}, {n:'60', c:true}, {ic:'return', n:'×1'}, {n:'100', c:true, big:true},
+  ];
+  function cellRect(i){ return i < 4 ? {x: 50 + i*77, y: 216, w: 70, h: 104} : i < 6 ? {x: 50 + (i-4)*77, y: 332, w: 70, h: 104} : {x: 204, y: 332, w: 147, h: 104}; }
+  function cell(i, label, st, glow){ // st : 'taken' | 'today' | 'next' | 'lost'
+    const r = cellRect(i), d = DAYS[i], cx = r.x + r.w/2;
+    ctx.save();
+    if (st === 'today'){ const k = 1 + Math.sin(glow/180)*0.04; ctx.translate(cx, r.y + r.h/2); ctx.scale(k, k); ctx.translate(-cx, -(r.y + r.h/2)); }
+    ctx.fillStyle = st === 'today' ? '#fff7c8' : '#e8cfa4'; rr(r.x, r.y, r.w, r.h, 10); ctx.fill();
+    ctx.strokeStyle = st === 'today' ? '#e88a10' : '#5a3a22'; ctx.lineWidth = st === 'today' ? 4 : 2.5; ctx.stroke();
+    ctx.fillStyle = '#7a4a28'; ctx.font = '800 13px system-ui'; ctx.fillText(label, cx, r.y + 18);
+    if (d.big){ coin(cx-34, r.y+52, 15); coin(cx-20, r.y+48, 15); ctx.fillStyle = '#5a2e12'; ctx.font = '900 17px system-ui'; ctx.fillText('+', cx+2, r.y+56); sprite('pizza', cx+12, r.y+30, 38, 38); }
+    else if (d.c) coin(cx, r.y + 52, 15);
+    else { sprite('button', cx-19, r.y+33, 38, 40); bonusIcon(d.ic, cx, r.y+52, 0.85); }
+    ctx.fillStyle = '#3a2416'; ctx.font = '900 16px system-ui'; ctx.fillText(d.big ? '100 + Tapis +4' : d.n, cx, r.y + 92);
+    if (st === 'taken' || st === 'lost'){
+      ctx.fillStyle = 'rgba(58,36,22,0.55)'; rr(r.x, r.y, r.w, r.h, 10); ctx.fill();
+      ctx.lineCap = 'round'; ctx.lineWidth = 7;
+      if (st === 'taken'){ ctx.strokeStyle = '#2f6a1c'; ctx.beginPath(); ctx.moveTo(cx-14, r.y+52); ctx.lineTo(cx-4, r.y+62); ctx.lineTo(cx+16, r.y+40); ctx.stroke(); ctx.strokeStyle = '#5cbf3a'; ctx.lineWidth = 4; ctx.stroke(); }
+      else { ctx.strokeStyle = '#c23a2a'; ctx.beginPath(); ctx.moveTo(cx-13, r.y+39); ctx.lineTo(cx+13, r.y+65); ctx.moveTo(cx+13, r.y+39); ctx.lineTo(cx-13, r.y+65); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  function calendar(t, today, taken, labels, lost){
+    for (let i=0;i<7;i++){
+      const st = i < today ? (lost && lost.includes(i) ? 'lost' : 'taken') : i === today ? (taken ? 'taken' : 'today') : 'next';
+      cell(i, labels ? labels[i] : 'Jour ' + (i+1), st, t);
+    }
+  }
+
+  // ---------- coffre ----------
+  function chest(x, y, open, shake){
+    ctx.save(); ctx.translate(x + Math.sin(shake*60)*shake*4, y); ctx.lineJoin = 'round';
+    if (open > 0){ // lumière
+      ctx.save(); ctx.globalAlpha = clamp(open*1.5); ctx.translate(0, -30);
+      for (let k=0;k<12;k++){ ctx.rotate(Math.PI/6); ctx.fillStyle = k%2 ? 'rgba(255,230,120,0.55)' : 'rgba(255,250,200,0.35)'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-18, -150); ctx.lineTo(18, -150); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    }
+    ctx.strokeStyle = '#3a2416'; ctx.lineWidth = 4;
+    ctx.fillStyle = '#8a5228'; rr(-70, -30, 140, 80, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd36a'; ctx.fillRect(-50, -30, 14, 80); ctx.fillRect(36, -30, 14, 80); ctx.strokeRect(-50, -30, 14, 80); ctx.strokeRect(36, -30, 14, 80);
+    ctx.save(); ctx.translate(0, -30); ctx.scale(1, 1 - open*1.6);
+    ctx.fillStyle = '#a0622e'; ctx.beginPath(); ctx.moveTo(-72, 0); ctx.lineTo(-72, -26); ctx.quadraticCurveTo(0, -62, 72, -26); ctx.lineTo(72, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    if (open < 0.2){ ctx.fillStyle = '#ffd36a'; rr(-12, -40, 24, 26, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3a2416'; ctx.beginPath(); ctx.arc(0, -29, 4, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
+  // ---------- roue ----------
+  const SEG = [{n:'20'}, {ic:'undo'}, {n:'50'}, {ic:'shuffle'}, {n:'100'}, {n:'30'}, {ic:'return'}, {n:'40'}];
+  function wheel(cx, cy, R, ang){
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.fillStyle = '#3a2416'; ctx.beginPath(); ctx.arc(0, 4, R+8, 0, 7); ctx.fill();
+    ctx.rotate(ang);
+    SEG.forEach((s, i) => {
+      const a0 = i*Math.PI/4 - Math.PI/2 - Math.PI/8, a1 = a0 + Math.PI/4;
+      ctx.fillStyle = ['#ffd36a','#f4e3c4','#e88a10','#f4e3c4'][i%4]; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, R, a0, a1); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.save(); ctx.rotate(i*Math.PI/4);
+      if (s.ic){ sprite('button', -17, -R*0.72-17, 34, 36); bonusIcon(s.ic, 0, -R*0.72, 0.75); }
+      else { coin(0, -R*0.78, 11); ctx.fillStyle = '#3a2416'; ctx.font = '900 16px system-ui'; ctx.fillText(s.n, 0, -R*0.46); }
+      ctx.restore();
+    });
+    ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.arc(cx, cy, 18, 0, 7); ctx.fill(); ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#e23a2a'; ctx.beginPath(); ctx.moveTo(cx-14, cy-R-14); ctx.lineTo(cx+14, cy-R-14); ctx.lineTo(cx, cy-R+14); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = 3; ctx.stroke();
+  }
+
+  // ---------- scénarios ----------
+  // phases (ms, relatives) : arrive -> open -> [interaction] -> tap (Prendre) -> fly -> after
+  const GAIN = {C1: 40, C2: 60, C3: 50};
+  function plan(place, content){
+    const P = {};
+    let t = 0;
+    P.arrive = 0;
+    if (place === 'J1') t = 700; else { P.giftTap = 1100; t = 1350; }
+    P.open = t; t += 450;                      // fenêtre qui s'ouvre
+    if (content === 'C2'){ P.act = t + 800; P.reveal = P.act + 900; t = P.reveal + 900; }
+    else if (content === 'C3'){ P.act = t + 800; P.reveal = P.act + 3000; t = P.reveal + 700; }
+    else t += 1300;
+    P.tap = t; P.fly = t + 150; P.close = P.fly + 1300; P.after = P.close + 350; P.end = P.after + 1400;
+    return P;
+  }
+  function render(cv, t){
+    ctx = cv.getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.textAlign = 'center';
+    if (cv.dataset.rule) return renderRule(cv.dataset.rule, t);
+    const place = cv.dataset.place, content = cv.dataset.content, P = plan(place, content), gain = GAIN[content];
+    const flyP = (t - P.fly) / 1100;
+    const got = t < P.fly ? 0 : Math.min(gain, Math.floor(clamp(flyP) * gain));
+    const coins = 245 + got, pulse = flyP > 0 && flyP < 1.1 ? Math.abs(Math.sin(flyP*20))*0.5 : 0;
+    const shown = t >= P.open && t < P.after;
+    // fond
+    if (place === 'J3'){ title(t, t < P.giftTap || t >= P.close ? (t >= P.close ? null : Math.abs(Math.sin(t/230))*14) : 0); if (t >= P.close || t < P.giftTap) {} coinsBox(358, 25, coins, pulse); }
+    else map(coins, pulse, place === 'J2', place === 'J2' && t < P.fly ? 1 + Math.sin(t/150) : 0);
+    if (place !== 'J1') finger(place === 'J2' ? 184 : 318, place === 'J2' ? 26 : 450, (t - P.giftTap)/400);
+    if (shown || (t >= P.close && t < P.after)){
+      const p = t < P.close ? (t - P.open)/350 : 1 - (t - P.close)/350;
+      if (p > 0){
+        panel(clamp(p), content === 'C3' ? 'Roue du jour' : 'Cadeau du jour');
+        ctx.save(); const s = pop(clamp(p)); ctx.translate(W/2, 360); ctx.scale(s, s); ctx.translate(-W/2, -360);
+        if (content === 'C1'){ calendar(t, 2, t >= P.tap); button(90, 474, 220, 70, 'Prendre', 24); }
+        else if (content === 'C2'){
+          const op = clamp((t - P.reveal + 400)/400), sh = t > P.act && t < P.reveal - 400 ? 1 : (t < P.act ? 0.25*Math.abs(Math.sin(t/300)) : 0);
+          chest(W/2, 370, op, sh);
+          if (t >= P.reveal){ const q = pop((t - P.reveal)/300); ctx.save(); ctx.translate(W/2, 262); ctx.scale(q, q); coin(-26, 0, 20); ctx.fillStyle = '#3a2416'; ctx.font = '900 30px system-ui'; ctx.textAlign = 'left'; ctx.fillText(gain, -2, 11); ctx.restore(); ctx.textAlign = 'center'; button(90, 474, 220, 70, 'Prendre', 24); }
+          else { ctx.fillStyle = '#7a4a28'; ctx.font = '800 18px system-ui'; ctx.fillText('Touche le coffre', W/2, 500); }
+          finger(W/2, 360, (t - P.act)/400);
+        } else {
+          const sp = clamp((t - P.act)/3000), target = Math.PI/2 + Math.PI*10; // s'arrête sur 50
+          wheel(W/2, 340, 118, t < P.act ? 0 : -ease(sp)*target);
+          if (t >= P.reveal){ button(90, 484, 220, 70, 'Prendre ' + gain, 22); coin(W/2 + 74, 519, 11); }
+          else button(90, 484, 220, 70, 'Tourner', 24);
+          finger(W/2, 519, (t - P.act)/400);
+        }
+        ctx.restore();
+        finger(W/2, 512, (t - P.tap)/400);
+      }
+    }
+    // pièces qui volent
+    if (flyP > 0 && flyP < 1){
+      for (let k=0;k<8;k++){
+        const q = clamp((flyP - k*0.07)/0.5); if (q <= 0 || q >= 1) continue;
+        const sx = W/2 + (k-3.5)*18, sy = 470, e = q*q;
+        coin(sx + (362 - sx)*e, sy + (25 - sy)*e - Math.sin(Math.PI*q)*70, 10);
+      }
+    }
+  }
+  function renderRule(rule, t){
+    map(305, 0, false, 0);
+    panel(1);
+    if (rule === 'R1') calendar(t, 0, false);
+    else if (rule === 'R2') calendar(t, 3, false);
+    else calendar(t, 4, false, ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'], [3]);
+    button(90, 474, 220, 70, 'Prendre', 24);
+  }
+  const MOM = {arrive: P => P.arrive + 200, open: P => P.open + 500, tap: P => P.tap + 60, fly: P => P.fly + 500, after: P => P.after + 600};
+
+  // ---------- horloge ----------
+  const params = new URLSearchParams(location.search);
+  let mode = 'loop', slow = 1, clock = 0, last = performance.now();
+  const fixedAt = params.get('at') ? +params.get('at') : null;
+  const cvs = [...document.querySelectorAll('canvas')];
+  cvs.forEach(c => { c.width = W*2; c.height = H*2; });
+  document.addEventListener('mockforme', e => {
+    if (e.detail.section.id !== 'rj-quoi') return;
+    e.detail.section.querySelectorAll('canvas').forEach(c => c.dataset.place = e.detail.forme);
+  });
+  function frame(now){
+    clock += (now - last) / slow; last = now;
+    cvs.forEach(c => {
+      if (c.dataset.rule){ render(c, clock); return; }
+      const P = plan(c.dataset.place, c.dataset.content);
+      const t = fixedAt !== null ? fixedAt : mode === 'loop' ? clock % P.end : MOM[mode](P);
+      render(c, t);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.getElementById('rj-bar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.m === 'slow'){ slow = slow === 1 ? 4 : 1; b.classList.toggle('rj-on', slow !== 1); return; }
+    mode = b.dataset.m; if (mode === 'loop') clock = 0;
+    document.querySelectorAll('#rj-bar button:not([data-m=slow])').forEach(x => x.classList.toggle('rj-on', x === b));
+  });
+})();
+</script>
+<script src="../common/mock.js"></script>
+</body>
+</html>
