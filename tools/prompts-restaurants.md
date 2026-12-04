@@ -48,3 +48,10 @@ Tapas : paella, churros, tortilla, gaspacho, jambon, croquetas, pan con tomate, 
 Thaï : pad thaï, curry vert, tom yum, satay, riz gluant mangue, rouleaux frais, thé glacé, noix de coco, som tam. Salle : teck, tentures dorées, lanternes, éléphants.
 Bar à fruits : pastèque, açaï, smoothie vert, brochette de fruits, ananas, fraises, jus d'orange, raisin, bananes. Salle : jaune et menthe, plantes, caisses de fruits.
 La discussion « Planche de sprites » est devenue trop longue (Gemini refusait toutes les images) : nouvelle discussion « Sprites de jeu », style décrit en entier dans le prompt.
+
+## 10. Crêperie, Vietnamien, Brésilien (faits : assets/r14, r15, r16)
+
+Crêperie : crêpe chocolat-banane, galette complète, bolée de cidre, caramel au beurre salé, kouign-amann, crêpe à la fraise, panier de pommes (à la place du far breton, trop proche de la crêpe chocolat), chantilly, pile de crêpes. Salle : pierre claire, poutres, rideaux à carreaux bleus, hublot.
+Vietnamien : pho, banh mi, nems, banh bao (à la place du bun bo, trop proche du pho), café glacé, chapeau conique, riz au porc grillé, banh xeo, fruit du dragon. Salle : jaune moutarde et bambou, lanternes en soie, chapeaux coniques.
+Brésilien : churrasco, pão de queijo, feijoada, brigadeiros, noix de coco (repeinte en vert : l'orange se confondait avec coxinhas et mangue), coxinhas, caipirinha, gâteau au maïs, mangue. Salle : vert et jaune, fanions, grill à brochettes.
+Outil `image` de Clawd (Gemini puis site ChatGPT) avec une planche ou une salle déjà faite en `refs` pour garder le style. Gemini a un quota par semaine. Le site ChatGPT de l'outil n'est pas celui du volet de la session : salles faites à la main dans le ChatGPT du volet (image jointe, prompt, blob téléchargé).
