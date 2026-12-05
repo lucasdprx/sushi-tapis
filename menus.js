@@ -74,7 +74,7 @@ const SHOP_BONUS = [
 
 // ---------- état des écrans ----------
 // T1 : l'écran titre à chaque ouverture
-const MENU = {scene: 'title', t: 0, scroll: 0, open: 0, tab: 'bonus', end: null, shake: 0, drag: null};
+const MENU = {scene: 'title', t: 0, scroll: 0, open: 0, tab: 'bonus', end: null, shake: 0, drag: null, vel: 0};
 MENU.open = restoOf(SAVE.level);
 
 function startLevel(n){
@@ -504,7 +504,7 @@ function drawMenu(dt){
   MENU.t += dt; MENU.shake = Math.max(0, MENU.shake - dt*3);
   ctx.textAlign = 'center';
   if (MENU.scene === 'title') drawTitle();
-  else if (MENU.scene === 'map') drawMap();
+  else if (MENU.scene === 'map'){ glideMap(dt); drawMap(); }
   else if (MENU.scene === 'shop') drawShop();
   else if (MENU.scene === 'end') drawEnd(dt);
 }
@@ -534,14 +534,38 @@ function menuTap(x, y){
   }
 }
 // défilement de la carte au doigt : un tap n'est compté que si le doigt n'a presque pas bougé
-cv.addEventListener('pointerdown', e => { if (MENU.scene === 'map') MENU.drag = {y: e.clientY, s: MENU.scroll, moved: false}; }, true);
+// un doigt posé pendant la glissade l'arrête sans lancer de niveau
+cv.addEventListener('pointerdown', e => {
+  if (MENU.scene !== 'map') return;
+  const gliding = Math.abs(MENU.vel || 0) > 60; MENU.vel = 0;
+  MENU.drag = {y: e.clientY, s: MENU.scroll, moved: gliding, pts: [{t: performance.now(), s: MENU.scroll}]};
+}, true);
 cv.addEventListener('pointermove', e => {
   const D = MENU.drag; if (!D || MENU.scene !== 'map' || MENU.gift) return;
   const k = W / cv.getBoundingClientRect().width, dy = (e.clientY - D.y) * k;
   if (Math.abs(dy) > 6) D.moved = true;
-  if (D.moved){ const max = Math.max(0, mapLayout().height - (H - MAP_TOP)); MENU.scroll = Math.max(0, Math.min(max, D.s - dy)); }
+  if (D.moved){
+    MENU.scroll = Math.max(0, Math.min(mapMaxScroll(), D.s - dy));
+    const now = performance.now(); D.pts.push({t: now, s: MENU.scroll});
+    while (D.pts.length > 2 && now - D.pts[0].t > 100) D.pts.shift();
+  }
 });
-addEventListener('pointerup', () => { MENU.drag = null; });
+// au relâché, la carte garde la vitesse du doigt et ralentit seule (dans drawMenu)
+addEventListener('pointerup', () => {
+  const D = MENU.drag; MENU.drag = null;
+  if (!D || !D.moved || MENU.scene !== 'map') return;
+  const now = performance.now(), a = D.pts[0], b = D.pts[D.pts.length-1];
+  if (now - b.t > 80 || b.t - a.t < 10) return;   // doigt arrêté avant de lâcher : pas d'élan
+  MENU.vel = Math.max(-5000, Math.min(5000, (b.s - a.s) / (b.t - a.t) * 1000));
+});
+function mapMaxScroll(){ return Math.max(0, mapLayout().height - (H - MAP_TOP)); }
+function glideMap(dt){
+  if (MENU.drag || !MENU.vel) return;
+  const max = mapMaxScroll(), s = MENU.scroll + MENU.vel * dt;
+  MENU.scroll = Math.max(0, Math.min(max, s));
+  MENU.vel *= Math.exp(-dt * 2.6);
+  if (s <= 0 || s >= max || Math.abs(MENU.vel) < 12 || MENU.gift || MENU.scene !== 'map') MENU.vel = 0;
+}
 // le tap de la carte part au relâché pour ne pas lancer un niveau en faisant défiler
 const _menuTap = menuTap;
 menuTap = function(x, y){
@@ -552,7 +576,7 @@ cv.addEventListener('pointerup', e => {
   const P = MENU.pendingTap; MENU.pendingTap = null;
   if (P && MENU.scene === 'map' && !(MENU.drag && MENU.drag.moved)) _menuTap(P.x, P.y);
 }, true);
-addEventListener('wheel', e => { if (MENU.scene === 'map' && !MENU.gift){ const max = Math.max(0, mapLayout().height - (H - MAP_TOP)); MENU.scroll = Math.max(0, Math.min(max, MENU.scroll + e.deltaY*0.5)); } });
+addEventListener('wheel', e => { if (MENU.scene === 'map' && !MENU.gift){ const max = mapMaxScroll(); MENU.vel = 0; MENU.scroll = Math.max(0, Math.min(max, MENU.scroll + e.deltaY*0.5)); } });
 
 // ---------- musique d'ambiance (jouée par le jeu) ----------
 const music = (() => {
