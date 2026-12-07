@@ -55,3 +55,10 @@ Crêperie : crêpe chocolat-banane, galette complète, bolée de cidre, caramel 
 Vietnamien : pho, banh mi, nems, banh bao (à la place du bun bo, trop proche du pho), café glacé, chapeau conique, riz au porc grillé, banh xeo, fruit du dragon. Salle : jaune moutarde et bambou, lanternes en soie, chapeaux coniques.
 Brésilien : churrasco, pão de queijo, feijoada, brigadeiros, noix de coco (repeinte en vert : l'orange se confondait avec coxinhas et mangue), coxinhas, caipirinha, gâteau au maïs, mangue. Salle : vert et jaune, fanions, grill à brochettes.
 Outil `image` de Clawd (Gemini puis site ChatGPT) avec une planche ou une salle déjà faite en `refs` pour garder le style. Gemini a un quota par semaine. Le site ChatGPT de l'outil n'est pas celui du volet de la session : salles faites à la main dans le ChatGPT du volet (image jointe, prompt, blob téléchargé).
+
+## 11. Marocain, Allemand, Confiserie (assets/r17, r18, r19)
+
+Marocain : tajine, couscous, harira, pastilla, dattes, msemen, cornes de gazelle, briouates, kefta. Salle : zellige bleu et vert, arches, lanternes ciselées.
+Allemand : bretzel, bière, saucisse, chapeau tyrolien (à la place de la choucroute, sa saucisse se confondait avec la saucisse), schnitzel, strudel, forêt-noire, pommes de terre, cœur en pain d'épices. Salle provisoire : celle de la Crêperie.
+Confiserie : sucette arc-en-ciel, barbe à papa, oursons, guimauves, sucre d'orge, réglisse, dragées, chocolat, caramel. Salle provisoire : celle du Glacier.
+Planches et salle marocaine : outil `image` via le site ChatGPT (connecté dans l'Edge de l'agent), une planche déjà faite en `refs`. Le forfait gratuit de ChatGPT s'arrête après environ 5 images par jour.
