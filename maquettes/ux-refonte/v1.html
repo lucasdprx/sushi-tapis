@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sushi Tapis : refonte de l'UX</title>
+<link rel="stylesheet" href="../common/mock.css">
+<style>
+.ux-scr { position:absolute; inset:0; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.ux-g { width:400px; height:720px; flex:none; position:relative; overflow:hidden; transform:scale(.865); background:#7a4a28; font-family:system-ui, sans-serif; }
+.ux-shot { position:absolute; left:0; top:0; width:400px; height:720px; }
+.ux-a { position:absolute; }
+.ux-btn { position:absolute; display:flex; align-items:center; justify-content:center; gap:8px; color:#5a2e12; font-weight:800; background:url(img/button.png) center/100% 100% no-repeat; line-height:1; text-align:center; }
+.ux-btn.ux-off { filter:grayscale(1) brightness(.75); }
+.ux-ttl { position:absolute; left:0; width:400px; text-align:center; font-weight:900; color:#ffd36a; -webkit-text-stroke:9px #5a2e12; paint-order:stroke fill; letter-spacing:1px; }
+.ux-pan { position:absolute; background:rgba(58,36,22,.94); border:3px solid #2a170c; border-radius:18px; color:#fff; }
+.ux-card { position:absolute; background:#f4e3c4; border:3px solid #5a3a22; border-radius:12px; color:#3a2416; }
+.ux-dim { position:absolute; inset:0; background:rgba(30,18,10,.62); }
+.ux-badge { position:absolute; width:20px; height:20px; border-radius:50%; background:#d8323c; color:#fff; font:700 12px system-ui; display:flex; align-items:center; justify-content:center; }
+.ux-coin { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 35%, #fff3a0, #f2b81c 60%, #b07a10); border:2px solid #8a5a10; box-sizing:border-box; }
+.ux-txt { position:absolute; color:#fff; font-weight:800; white-space:nowrap; }
+.ux-tap { position:absolute; width:44px; height:44px; border-radius:50%; border:4px solid #fff; background:rgba(255,255,255,.35); box-sizing:border-box; pointer-events:none; }
+.ux-hand { position:absolute; font-size:52px; line-height:1; filter:drop-shadow(0 3px 2px rgba(0,0,0,.5)); }
+.ux-node { position:absolute; border-radius:50%; border:4px solid #5a2e12; box-sizing:border-box; display:flex; align-items:center; justify-content:center; font:900 22px system-ui; color:#5a2e12; background:radial-gradient(circle at 35% 30%, #fff7c8, #ffd36a 60%, #c88a20); box-shadow:0 4px 0 #3a2416; }
+.ux-node.ux-lock { background:#8a7a6a; color:#4a3a2a; }
+.ux-pulse { animation:uxp 1.1s ease-in-out infinite; }
+@keyframes uxp { 50% { transform:scale(1.06); } }
+.ux-glow { animation:uxg 1s ease-in-out infinite; }
+@keyframes uxg { 50% { opacity:.45; } }
+.ux-bounce { animation:uxb .9s ease-in-out infinite; }
+@keyframes uxb { 50% { transform:translateY(-7px); } }
+.ux-shake { animation:uxs .12s linear infinite; }
+@keyframes uxs { 25% { transform:translateX(-2px); } 75% { transform:translateX(2px); } }
+.ux-bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 0; background:var(--bg); }
+.ux-bar button { font:600 13px system-ui; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:inherit; cursor:pointer; }
+.ux-bar button.ux-on { background:#ffd36a; color:#5a2e12; border-color:#ffd36a; }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>Refonte de l'UX</h1>
+  <p><b>Référence</b> (de mémoire, pas rouvertes aujourd'hui) :
+    Candy Crush et Royal Match montrent la carte comme un chemin, ouvrent une fiche du niveau avec son objectif avant de jouer, et font apparaître une main qui montre le coup au premier niveau ou quand on attend trop.
+    Royal Match propose de continuer contre des pièces quand on perd.
+    Homescapes et Gardenscapes laissent essayer une déco dans la pièce avant de la payer.</p>
+  <p><b>Aujourd'hui</b> :
+    le jeu n'explique rien au premier niveau.
+    Sur la carte, il faut chercher son niveau dans la liste des restaurants.
+    Un tap sur un niveau lance la partie tout de suite, sans dire les 3 objectifs d'étoile.
+    Le Tapis +4 acheté part tout seul au niveau suivant.
+    Les bonus n'ont pas de nom, la jauge 19/30 et le compteur 0/72 se ressemblent.
+    Quand on perd, on ne sait pas pourquoi.
+    La pause n'a ni son ni recommencer, et la déco s'achète sans être vue dans la salle.</p>
+  <p><b>La scène</b> : tu en es au niveau 24, à la Pâtisserie, avec 340 pièces. Au premier niveau (dernière section), c'est un nouveau joueur.</p>
+  <p><b>Sans question</b> : chaque section se vote à part. Les cadres partent des vraies captures du jeu, les ajouts sont dessinés par-dessus. La main 👆 sera dessinée comme le reste du jeu. Tout reste dans la sauvegarde actuelle.</p>
+</header>
+
+<div class="ux-bar" id="ux-bar">
+  <button data-m="loop" class="ux-on">▶ En boucle</button>
+  <button data-m="0.4">Avant</button>
+  <button data-m="1.9">Le geste</button>
+  <button data-m="3.2">La réaction</button>
+  <button data-m="5.2">Après</button>
+  <button data-m="slow">Ralenti</button>
+</div>
+
+<div id="ux-sections"></div>
+
+<footer class="send">
+  <label for="global">Autre chose à me dire ?</label>
+  <textarea id="global" placeholder="…"></textarea>
+  <button id="send">Envoyer mes retours à Claude</button>
+</footer>
+
+<script>
+(() => {
+const I = 'img/';
+// ---------- briques ----------
+const shot = n => `<img class="ux-shot" src="${I}now-${n}.png">`;
+const st = o => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(';');
+const A = (x, y, w, h, inner = '', cls = '', more = '', attrs = '') => `<div class="ux-a ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${more}" ${attrs}>${inner}</div>`;
+const btn = (x, y, w, h, label, size = 20, cls = '', attrs = '') => `<div class="ux-btn ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${size}px" ${attrs}>${label}</div>`;
+const txt = (x, y, s, size = 16, more = '', attrs = '') => `<div class="ux-txt" style="left:${x}px;top:${y}px;font-size:${size}px;${more}" ${attrs}>${s}</div>`;
+const ctxt = (y, s, size = 16, more = '', attrs = '') => `<div class="ux-txt" style="left:0;width:400px;text-align:center;top:${y}px;font-size:${size}px;${more}" ${attrs}>${s}</div>`;
+const ttl = (y, s, size = 48, attrs = '') => `<div class="ux-ttl" style="top:${y}px;font-size:${size}px" ${attrs}>${s}</div>`;
+const pan = (x, y, w, h, inner = '', more = '', attrs = '') => `<div class="ux-pan" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${more}" ${attrs}>${inner}</div>`;
+const card = (x, y, w, h, inner = '', more = '') => `<div class="ux-card" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${more}">${inner}</div>`;
+const img = (src, x, y, w, h, more = '', attrs = '') => `<img src="${I}${src}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${more}" ${attrs}>`;
+const coin = (x, y, r, attrs = '') => `<div class="ux-coin" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px" ${attrs}></div>`;
+const dim = (a = .62, attrs = '') => `<div class="ux-dim" style="background:rgba(30,18,10,${a})" ${attrs}></div>`;
+const patch = (x, y, w, h, bg = 'layer2.png') => bg.startsWith('layer') ? `<div class="ux-a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:url(${I}${bg}) ${-x}px ${-y}px / 400px 720px"></div>` : `<div class="ux-a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:url(${I}${bg}) ${-1 - x}px ${-y}px / 402px 720px"></div>`;
+const tap = (x, y, t0) => `<div class="ux-tap" style="left:${x - 22}px;top:${y - 22}px" data-show="${t0}-${t0 + .6}" data-tw="scale,.5,1.5,${t0},${t0 + .6};opacity,1,0,${t0},${t0 + .6}"></div>`;
+const hand = (x, y, attrs = '') => `<div class="ux-hand" style="left:${x - 14}px;top:${y - 4}px" ${attrs}>👆</div>`;
+function starD(r){ let d = ''; for (let k = 0; k < 10; k++){ const rr = k % 2 ? r * .5 : r, a = -Math.PI / 2 + k * Math.PI / 5; d += (k ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(1) + ' ' + (Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
+const star = (x, y, r, on, attrs = '') => `<svg class="ux-a" style="left:${x - r - 4}px;top:${y - r - 4}px;overflow:visible" width="${2 * r + 8}" height="${2 * r + 8}" viewBox="${-r - 4} ${-r - 4} ${2 * r + 8} ${2 * r + 8}" ${attrs}><path d="${starD(r)}" transform="translate(0 ${r * .14})" fill="rgba(40,20,8,.55)" stroke="rgba(40,20,8,.55)" stroke-width="${Math.max(2, r * .28)}" stroke-linejoin="round"/><path d="${starD(r)}" fill="${on ? '#ffd23c' : 'rgba(60,35,15,.75)'}" stroke="${on ? '#6a3410' : 'rgba(40,20,8,.8)'}" stroke-width="${Math.max(2, r * .28)}" stroke-linejoin="round"/>${on ? `<ellipse cx="${-r * .2}" cy="${-r * .38}" rx="${r * .4}" ry="${r * .18}" transform="rotate(-28 ${-r * .2} ${-r * .38})" fill="rgba(255,255,255,.55)"/>` : ''}</svg>`;
+const ICONS = {
+  undo: ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11'],
+  shuffle: ['m18 14 4 4-4 4', 'm18 2 4 4-4 4', 'M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22', 'M2 6h1.972a4 4 0 0 1 3.4 1.9l.3.5', 'M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45'],
+  return: ['m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21', 'M22 21H7', 'm5 11 9 9'],
+  play: [], replay: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5'], map: ['M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z', 'M9 4v14', 'M15 6v14'],
+  sound: ['M11 5 6 9H2v6h4l5 4V5z', 'M15.5 8.5a5 5 0 0 1 0 7', 'M19 5a10 10 0 0 1 0 14'], music: ['M9 18V5l12-2v13', 'M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  close: ['M18 6 6 18', 'm6 6 12 12'], back: ['m15 18-6-6 6-6'], clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
+};
+const icon = (k, s = 26, col = '#5a2e12') => k === 'play'
+  ? `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="${col}" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`
+  : `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[k].map(d => `<path d="${d}"/>`).join('')}</svg>`;
+const badge = (x, y, n) => `<div class="ux-badge" style="left:${x - 10}px;top:${y - 10}px">${n}</div>`;
+const bonusBtn = (x, y, k, n, cls = '', attrs = '') => `<div class="ux-a ${cls}" style="left:${x - 26}px;top:${y - 26}px;width:52px;height:54px" ${attrs}>${btn(0, 0, 52, 54, icon(k, 26))}${n ? badge(45, 7, n) : ''}</div>`;
+const node = (x, y, n, kind = 'done', stars = 0, r = 28, attrs = '') => `<div class="ux-node ${kind === 'lock' ? 'ux-lock' : ''} ${kind === 'cur' ? 'ux-pulse' : ''}" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;font-size:${r * .78}px" ${attrs}>${n}</div>` + (kind === 'done' ? [0, 1, 2].map(k => star(x - r * .72 + k * r * .72, y - r - 8, r * .34, k < stars)).join('') : '');
+const room = (k, x, y, w, h, name, right, more = '') => `<div class="ux-a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:16px;overflow:hidden;border:4px solid #5a3a22;box-sizing:border-box;background:url(${I}bg${k}.jpg) center 18% / cover;${more}"><div class="ux-a" style="left:0;right:0;bottom:0;height:60px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6))"></div>${txt(12, h - 40, name, 24, 'font-weight:900')}${right ? `<div class="ux-txt" style="right:12px;top:${h - 36}px;font-size:16px">${right}</div>` : ''}</div>`;
+const topbar = () => `<div class="ux-a" style="left:0;top:0;width:400px;height:50px;overflow:hidden">${shot('map')}</div>`;
+const fade = (t0, t1 = t0 + .3) => `data-tw="opacity,0,1,${t0},${t1}"`;
+const pop = t0 => `data-tw="scale,0,1,${t0},${t0 + .3},back"`;
+// colonnes de la capture « full » : x des centres, haut des colonnes
+const CX = [56, 128, 200, 272, 344];
+
+// ---------- variantes ----------
+const V = {
+// 1. carte
+A0: () => shot('map') + tap(338, 592, 1.6),
+A1: () => shot('map') + A(0, 610, 400, 110, '', '', 'background:linear-gradient(rgba(122,74,40,0),#7a4a28 35%)') + btn(50, 636, 300, 70, icon('play', 24) + 'Niveau 24', 26, 'ux-pulse') + tap(200, 670, 1.6),
+A2: () => A(0, 0, 400, 720, '', '', `background:url(${I}bg2.jpg) center/cover;filter:brightness(.5) saturate(.8)`) +
+  `<svg class="ux-a" style="left:0;top:0" width="400" height="720"><path d="M110 680 C 360 640, 360 600, 290 560 S 60 470, 110 420 S 360 330, 290 290 S 60 200, 110 160 S 300 80, 300 60" fill="none" stroke="rgba(58,36,22,.9)" stroke-width="26" stroke-linecap="round"/><path d="M110 680 C 360 640, 360 600, 290 560 S 60 470, 110 420 S 360 330, 290 290 S 60 200, 110 160 S 300 80, 300 60" fill="none" stroke="#c89a5a" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/></svg>` +
+  node(110, 676, 21, 'done', 2) + node(300, 600, 22, 'done', 3) + node(160, 500, 23, 'done', 1) + node(170, 410, 24, 'cur', 0, 34) +
+  img('chef0.png', 136, 300, 68, 68, 'filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))', 'class="ux-bounce"') +
+  node(300, 300, 25, 'lock') + node(110, 210, 26, 'lock') + node(250, 130, 27, 'lock') +
+  pan(16, 58, 368, 46, txt(14, 10, 'Pâtisserie', 22, 'font-weight:900') + star(300, 22, 9, true) + txt(316, 12, '6 / 30', 16)) + topbar() + tap(170, 410, 1.6),
+A3: () => topbar() +
+  `<div class="ux-a" style="left:0;top:58px;width:400px;height:300px;overflow:hidden"><div class="ux-a" style="left:0;top:0;width:1200px;height:300px" data-tw="x,0,-400,1.6,2.1">${room(1, 30, 0, 340, 300, 'Pizzeria', '★ 21 / 30')}${room(2, 430, 0, 340, 300, 'Pâtisserie', '★ 6 / 30')}${room(3, 830, 0, 340, 300, 'Tacos', '🔒 Niveau 31', 'filter:grayscale(1) brightness(.5)')}</div></div>` +
+  txt(6, 186, '‹', 44, 'font-weight:900') + txt(378, 186, '›', 44, 'font-weight:900') +
+  A(80, 370, 240, 10, Array.from({length: 20}, (_, i) => `<div class="ux-a" style="left:${i * 12}px;top:0;width:8px;height:8px;border-radius:50%;background:${i === 2 ? '#ffd36a' : 'rgba(255,255,255,.3)'}"></div>`).join('')) +
+  [21, 22, 23, 24, 25, 26, 27, 28, 29, 30].map((n, i) => node(56 + (i % 5) * 72, 440 + Math.floor(i / 5) * 84, n, n < 24 ? 'done' : n === 24 ? 'cur' : 'lock', [2, 3, 1][n - 21] || 0, 26)).join('') +
+  btn(50, 616, 300, 70, icon('play', 24) + 'Niveau 24', 26) + tap(320, 200, 1.4),
+// 2. avant de jouer
+B0: () => shot('map') + tap(338, 592, 1.6) + `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" ${fade(2.3, 2.6)}>${shot('game0')}</div>`,
+B1: () => shot('map') + tap(338, 592, 1.6) + `<div class="ux-a" style="inset:0;width:400px;height:720px" ${fade(2.2, 2.4)}>${dim()}</div>` +
+  `<div class="ux-a" style="left:0;top:0;width:400px;height:720px;transform-origin:200px 360px" ${pop(2.2)}>${pan(30, 160, 340, 400, '') + ttl(178, 'Niveau 24', 42) +
+    btn(326, 150, 50, 52, icon('close', 24)) +
+    [['Finir le niveau'], ['Sans bonus'], ['Moins de 5 min']].map(([l], k) => star(84, 290 + k * 54, 17, false) + txt(116, 278 + k * 54, l, 20)).join('') +
+    btn(70, 462, 260, 76, icon('play', 26) + 'JOUER', 30, 'ux-pulse')}</div>`,
+B2: () => shot('map') + tap(338, 592, 1.6) + `<div class="ux-a" style="inset:0;width:400px;height:720px" ${fade(2.2, 2.4)}>${dim()}</div>` +
+  `<div class="ux-a" style="left:0;top:0;width:400px;height:720px;transform-origin:200px 360px" ${pop(2.2)}>${pan(30, 110, 340, 500, '') + ttl(128, 'Niveau 24', 42) +
+    btn(326, 100, 50, 52, icon('close', 24)) +
+    [['Finir le niveau'], ['Sans bonus'], ['Moins de 5 min']].map(([l], k) => star(84, 232 + k * 46, 15, false) + txt(112, 221 + k * 46, l, 18)).join('') +
+    txt(54, 362, 'Emporter', 18, 'color:#ffd36a') +
+    card(54, 392, 140, 104, img('p8.png', 42, 6, 50, 50) + `<div style="position:absolute;top:62px;width:134px;text-align:center;font:800 14px system-ui">Tapis +4</div>` + badge(124, 10, 1)) +
+    `<div class="ux-a" style="left:54px;top:392px;width:140px;height:104px;border:4px solid #7cd34a;border-radius:12px;box-sizing:border-box" data-show="3.4-9"></div>` + `<div class="ux-a" style="left:166px;top:470px;width:22px;height:22px;border-radius:6px;background:#5cbf3a;color:#fff;font:900 16px system-ui;text-align:center;line-height:22px" data-show="3.4-9">✓</div>` +
+    card(206, 392, 140, 104, img('p5.png', 42, 6, 50, 50, 'filter:grayscale(1);opacity:.5') + `<div style="position:absolute;top:62px;width:134px;text-align:center;font:800 14px system-ui;color:#8a7a6a">Aucun autre</div>`) +
+    btn(70, 516, 260, 76, icon('play', 26) + 'JOUER', 30)}</div>` + tap(124, 444, 3.1),
+// 3. tapis plein
+C0: () => shot('full') + gauge('bar'),
+C1: () => shot('full') + patch(36, 412, 328, 32) +
+  `<div class="ux-a" style="left:6px;top:64px;width:388px;height:322px;border-radius:84px;border:7px solid #e8a628;box-sizing:border-box;box-shadow:0 0 24px #e8a628" data-tw="opacity,0,1,1.4,3"></div>` +
+  `<div class="ux-a ux-glow" style="left:6px;top:64px;width:388px;height:322px;border-radius:84px;border:7px solid #e0383e;box-sizing:border-box;box-shadow:0 0 30px #e0383e,inset 0 0 20px #e0383e" data-show="3.4-9"></div>`,
+C2: () => shot('full') + patch(36, 412, 328, 32) + A(36, 414, 328, 28, '', '', 'background:#3a2416;border-radius:8px;border:2px solid #5a3a22;box-sizing:border-box') +
+  Array.from({length: 30}, (_, i) => { const x = 42 + i * 10.6, t = i < 19 ? 0 : .5 + 4 * (i + 1 - 19) / 9, c = i < 18 ? '#5cbf3a' : i < 25 ? '#e8a628' : '#e0383e';
+    return `<div class="ux-a" style="left:${x}px;top:419px;width:8px;height:18px;border-radius:3px;background:rgba(255,255,255,.12)"></div><div class="ux-a" style="left:${x}px;top:419px;width:8px;height:18px;border-radius:3px;background:${c}" data-show="${t}-9"></div>`; }).join(''),
+C3: () => shot('full') + gauge('bar') + `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" data-show="3.4-9">${pan(60, 454, 280, 44, ctxt(9, 'Tapis presque plein !', 20, 'color:#ffd36a;width:274px;left:0'), 'border-color:#e0383e') + bonusBtn(260, 690, 'return', 2, 'ux-bounce') + `<div class="ux-a ux-glow" style="left:232px;top:662px;width:56px;height:58px;border-radius:14px;box-shadow:0 0 18px 6px #ffe27a"></div>`}</div>`,
+// 4. quelle colonne
+D0: () => shot('full') + tap(CX[0], 520, 1.6) + tap(CX[3], 520, 3.2),
+D1: () => shot('full') + `<div class="ux-a ux-glow" style="left:${CX[2] - 34}px;top:452px;width:68px;height:34px;border-radius:12px;border:3px solid #8be36a;box-shadow:0 0 16px 5px #7cff5a"></div>`,
+D2: () => shot('full') + `<div class="ux-a" data-show="3-9" style="left:0;top:0;width:400px;height:720px"><div class="ux-a" style="left:0;top:0;width:400px;height:720px" data-tw="y,0,-14,3.6,3.8;y,-14,0,3.8,4">${hand(CX[2], 488)}</div></div>` + tap(CX[2], 490, 3.8) + tap(CX[2], 490, 5),
+D3: () => shot('full') + [0, 1, 3, 4].map(i => `<div class="ux-a" style="left:${CX[i] - 36}px;top:450px;width:72px;height:210px;background:rgba(20,10,5,.55);border-radius:10px"></div>`).join(''),
+// 5. étoiles en jouant
+E0: () => shot('full') + tap(140, 690, 2),
+E1: () => shot('full') + pan(12, 670, 110, 40, '', 'border-radius:12px') + star(36, 690, 10, true) + star(66, 690, 10, true, 'data-show="0-2.1"') + star(66, 690, 10, false, 'data-show="2.1-9" class="ux-a"') + star(96, 690, 10, true) +
+  pan(286, 670, 102, 40, '', 'border-radius:12px') + `<div class="ux-a" style="left:296px;top:678px">${icon('clock', 22, '#ffd36a')}</div>` + txt(324, 678, '4:12', 20, '', 'data-clock="252"') + tap(140, 690, 2),
+E2: () => shot('full') + `<div class="ux-a" data-show="1-9" style="left:0;top:0;width:400px;height:720px">${pan(54, 8, 66, 32, '', 'border-color:#e0383e;border-radius:10px') + txt(64, 13, '0:59', 18, 'color:#ff8a80', 'data-clock="59" data-clock0="1"')}</div>`,
+// 6. bonus
+F0: () => shot('full') + tap(260, 690, 1.6),
+F1: () => shot('full') + patch(0, 662, 400, 58) +
+  [['undo', 'Annuler'], ['shuffle', 'Mélanger'], ['return', 'Renvoyer']].map(([k, l], i) => btn(14 + i * 126, 664, 120, 50, icon(k, 22) + l, 15) + badge(14 + i * 126 + 112, 670, 2)).join('') + tap(330, 690, 1.6),
+F2: () => shot('full') + tap(260, 690, 1.6) + `<div class="ux-a" style="left:0;top:0;width:400px;height:720px;transform-origin:280px 650px" ${pop(2)}>${pan(120, 520, 268, 120, txt(16, 14, 'Renvoyer', 20, 'color:#ffd36a') + `<div class="ux-txt" style="left:16px;top:44px;width:236px;white-space:normal;font-size:15px;font-weight:600;line-height:1.3">Ce qui tourne et que personne n'attend repart dans les colonnes.</div>`) +
+  `<div class="ux-a" style="left:248px;top:637px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:14px solid rgba(58,36,22,.94)"></div>`}</div>`,
+F3: () => shot('full') + patch(110, 660, 60, 60) + bonusBtn(140, 690, 'undo', 2, 'ux-off', 'data-show="0-2"') + bonusBtn(140, 690, 'undo', 2, '', 'data-show="2-9"') +
+  `<div class="ux-a ux-glow" style="left:232px;top:662px;width:56px;height:58px;border-radius:14px;box-shadow:0 0 18px 6px #ffe27a"></div>` + patch(230, 660, 60, 60) + bonusBtn(260, 690, 'return', 2, 'ux-bounce') + tap(CX[2], 520, 1.6),
+// 7. fin gagnée
+G0: () => shot('end'),
+G1: () => A(0, 0, 400, 720, '', '', `background:url(${I}bg2.jpg) center/cover`) + dim(.55) + ttl(78, 'BRAVO !', 52) +
+  star(104, 226, 38, false) + star(200, 210, 46, false) + star(296, 226, 38, false) +
+  `<div ${pop(.4)} class="ux-a" style="left:0;top:0;width:400px;height:720px;transform-origin:104px 226px">${star(104, 226, 38, true)}</div><div ${pop(.75)} class="ux-a" style="left:0;top:0;width:400px;height:720px;transform-origin:200px 210px">${star(200, 210, 46, true)}</div>` +
+  ctxt(286, '✓ Niveau gagné   ✓ Aucun bonus', 15, 'font-weight:700') + ctxt(308, '✗ Moins de 5 min', 15, 'font-weight:700;color:rgba(255,255,255,.55)') +
+  pan(24, 348, 352, 150, txt(16, 12, 'Pâtisserie', 20, 'font-weight:900') + `<div class="ux-a" style="left:250px;top:14px">${star(10, 10, 9, true)}</div>` + txt(270, 14, '6 / 30', 16, '', 'data-show="0-2"') + txt(270, 14, '8 / 30', 16, '', 'data-show="2-9"')) +
+  [21, 22, 23, 24, 25, 26, 27, 28, 29, 30].map((n, i) => node(56 + (i % 5) * 72, 418 + Math.floor(i / 5) * 46, n, 'lock', 0, 19, n === 24 ? 'data-show="0-1.8"' : n === 25 ? 'data-show="0-2.6"' : '')).join('') +
+  [21, 22, 23].map((n, i) => node(56 + i * 72, 418, n, 'plain', 0, 19)).join('') +
+  `<div class="ux-a" style="left:0;top:0;width:400px;height:720px;transform-origin:272px 418px" ${pop(1.8)}>${node(272, 418, 24, 'plain', 0, 19)}</div>` +
+  `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" data-show="2.6-9">${node(344, 418, 25, 'cur', 0, 21)}</div>` +
+  coin(150, 542, 15) + txt(174, 522, '+38', 34, 'font-weight:900', 'data-count="0,38,1.2,2.2"') +
+  btn(26, 600, 76, 70, icon('replay', 28), 20) + btn(114, 600, 260, 70, 'Niveau 25 ' + icon('play', 20), 24, 'ux-pulse'),
+G2: () => shot('full') + dim(.35) + `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" data-tw="y,360,0,.3,.8">${pan(-3, 380, 406, 360, '', 'border-radius:26px 26px 0 0') + ttl(396, 'BRAVO !', 40) +
+  star(130, 492, 30, true) + star(200, 482, 36, true) + star(270, 492, 30, false) + coin(158, 566, 13) + txt(178, 549, '+38', 28, 'font-weight:900') +
+  btn(26, 620, 150, 66, '↻ Rejouer', 20) + btn(190, 620, 184, 66, 'Suivant', 22)}</div>`,
+// 8. défaite
+H0: () => shot('lose'),
+H1: () => A(0, 0, 400, 720, '', '', `background:url(${I}bg2.jpg) center/cover`) + dim(.55) + ttl(96, 'TAPIS BOUCHÉ', 38) +
+  pan(40, 190, 320, 190, ctxt(18, 'Encore une chance ?', 22, 'width:314px;color:#ffd36a') + btn(130, 70, 60, 62, icon('return', 30)) + `<div class="ux-badge" style="left:178px;top:68px">2</div>` + ctxt(146, 'Renvoyer', 18, 'width:314px')) +
+  btn(70, 400, 260, 76, 'Continuer', 26, 'ux-pulse') + ctxt(520, 'Abandonner', 18, 'color:#f4e3c4;text-decoration:underline') + coin(176, 600, 13) + txt(196, 584, '+12', 26, 'font-weight:900'),
+H2: () => A(0, 0, 400, 720, '', '', `background:url(${I}bg2.jpg) center/cover`) + dim(.55) + ttl(96, 'TAPIS BOUCHÉ', 38) +
+  ctxt(170, 'Personne n\'attendait ces 12 plats', 18) +
+  [['p5', 4], ['p6', 5], ['p1', 3]].map(([p, n], i) => card(40 + i * 110, 210, 100, 96, img(p + '.png', 22, 6, 50, 50) + `<div style="position:absolute;top:60px;width:94px;text-align:center;font:900 20px system-ui">× ${n}</div>`)).join('') +
+  ctxt(334, 'Garde dans les colonnes ce qui n\'est pas encore demandé.', 15, 'font-weight:600;white-space:normal;width:320px;left:40px;color:#f4e3c4') +
+  coin(176, 440, 13) + txt(196, 424, '+12', 26, 'font-weight:900') + btn(30, 600, 160, 66, '↻ Rejouer', 20) + btn(210, 600, 160, 66, 'Carte', 20),
+// 9. pause
+I0: () => shot('pause'),
+I1: () => shot('full') + dim(.7) + ttl(150, 'PAUSE', 54) + btn(70, 270, 260, 76, 'Reprendre', 26) + btn(70, 360, 260, 66, '↻ Recommencer', 21) + btn(70, 440, 260, 66, 'Carte', 21) +
+  btn(132, 560, 60, 62, icon('sound', 28)) + btn(208, 560, 60, 62, icon('music', 28)),
+I2: () => shot('full') + dim(.7) + ttl(80, 'PAUSE', 48) +
+  pan(40, 150, 320, 160, [['Finir le niveau', 0, '19 / 72'], ['Sans bonus', 1, ''], ['Moins de 5 min', 1, 'reste 3:12']].map(([l, on, r], k) => star(30, 32 + k * 46, 14, on) + txt(56, 20 + k * 46, l, 17) + `<div class="ux-txt" style="right:14px;top:${22 + k * 46}px;font-size:15px;color:#ffd36a">${r}</div>`).join('')) +
+  btn(70, 336, 260, 74, 'Reprendre', 26) + btn(70, 422, 260, 64, '↻ Recommencer', 21) + btn(70, 498, 260, 64, 'Carte', 21) +
+  btn(132, 590, 60, 62, icon('sound', 28)) + btn(208, 590, 60, 62, icon('music', 28)),
+// 10. boutique
+J0: () => shot('shop2') + tap(112, 200, 1.6),
+J1: () => shot('shop2') + tap(112, 200, 1.6) + `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" ${fade(2.2, 2.5)}>${img('bg_gold.png', -1, 0, 402, 720) + img('chef0.png', 130, 230, 140, 140) +
+  btn(16, 10, 50, 52, icon('back', 26)) + pan(20, 560, 360, 140, txt(18, 14, 'Lanternes dorées', 22, 'font-weight:900') + `<div class="ux-a" style="left:250px;top:14px">${coin(10, 12, 10)}</div>` + txt(268, 14, '340', 18)) +
+  btn(40, 616, 320, 66, 'Acheter  400', 22, 'ux-off') + ctxt(686, 'Il manque 60 pièces', 15, 'color:#ffd36a')}</div>`,
+J2: () => `${A(0, 0, 400, 720, '', '', 'background:#7a4a28')}` + `<div class="ux-a" style="left:16px;top:66px;width:368px;height:330px;border-radius:16px;overflow:hidden;border:4px solid #5a3a22;box-sizing:border-box">${img('bg0.jpg', -2, -10, 368, 660)}<div class="ux-a" style="left:0;top:0;width:368px;height:330px" ${fade(1.9, 2.3)}>${img('bg_gold.png', -2, -10, 368, 660)}</div>${img('chef0.png', 114, 150, 140, 140)}</div>` +
+  btn(16, 8, 50, 52, icon('back', 26)) + txt(76, 16, 'Boutique', 24, 'font-weight:900') + `<div class="ux-a" style="left:0;top:0">${A(322, 10, 70, 30, '', '', 'background:rgba(58,36,22,.88);border-radius:9px') + coin(340, 25, 9) + txt(354, 14, '340', 15)}</div>` +
+  [['bg_gold.png', 'Lanternes', 400], ['chef0.png', 'Tenue', 250], ['bg2.jpg', 'Tapis bois', 600], ['p0.png', 'Colonnes', 300]].map(([src, l, p], i) => card(16 + i * 94, 420, 86, 120, img(src, 12, 8, 56, 56, 'object-fit:cover;border-radius:8px') + `<div style="position:absolute;top:70px;width:80px;text-align:center;font:800 13px system-ui">${l}</div>` + `<div style="position:absolute;top:92px;width:80px;text-align:center;font:900 14px system-ui;color:#2f6a1c">${p}</div>`)).join('') +
+  `<div class="ux-a" style="left:13px;top:417px;width:92px;height:126px;border:4px solid #ffd36a;border-radius:14px;box-sizing:border-box" data-show="1.6-9"></div>` +
+  `<div class="ux-a" data-show="1.9-9" style="left:0;top:0;width:400px;height:720px">${btn(40, 580, 320, 66, 'Acheter  400', 22, 'ux-off') + ctxt(652, 'Il manque 60 pièces', 15, 'color:#ffd36a')}</div>` + tap(58, 470, 1.6),
+// 11. titre
+K0: () => shot('title') + tap(200, 590, 1.6) + `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" ${fade(2.3, 2.6)}>${shot('map')}</div>`,
+K1: () => shot('title') + patch(80, 536, 240, 110, 'bg0.jpg') + A(80, 536, 240, 110, '', '', 'background:rgba(30,18,10,.35)') + btn(80, 538, 240, 96, `<div><div style="font-size:30px">JOUER</div><div style="font-size:16px;margin-top:4px">Niveau 24</div></div>`, 30, 'ux-pulse') +
+  btn(170, 650, 60, 58, icon('map', 26)) + tap(200, 586, 1.6) + `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" ${fade(2.3, 2.6)}>${shot('game0')}</div>`,
+// 12. servir
+L0: () => shot('full') + coinFly(),
+L1: () => shot('full') + coinFly() + `<div class="ux-a" style="left:0;top:0;width:400px;height:720px;transform-origin:200px 240px" ${pop(2.1)} data-show="2.1-4.6">${ttl(214, 'Combo ×3', 40)}${[0, 1, 2, 3, 4, 5, 6, 7].map(k => star(200 + Math.cos(k * .785) * 120, 240 + Math.sin(k * .785) * 60, 9, true)).join('')}</div>`,
+L2: () => shot('full') + coinFly() + `<div class="ux-a" data-show="2-9" style="left:0;top:0;width:400px;height:720px">${A(326, 300, 60, 34, '', '', 'background:#fff;border-radius:10px') + txt(345, 300, '✓', 26, 'color:#3aa52a;font-weight:900')}</div>` +
+  `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" data-show="2-3.4" data-tw="y,0,-40,2,3.4;opacity,1,0,2.8,3.4">${txt(270, 246, '❤', 34, 'color:#ff5a7a')}</div>`,
+// 13. premier niveau
+M0: () => shot('l1'),
+M1: () => shot('l1') + patch(36, 412, 328, 32, 'layer0.png') + pan(30, 404, 340, 46, ctxt(11, 'Envoie ce que les clients demandent', 18, 'width:334px;left:0')) +
+  `<div class="ux-a" style="left:0;top:0;width:400px;height:720px" data-tw="y,0,-14,1.4,1.6;y,-14,0,1.6,1.8;y,0,-14,3.4,3.6;y,-14,0,3.6,3.8">${hand(200, 488)}</div>` + tap(200, 490, 1.6) + tap(200, 490, 3.6),
+M2: () => shot('l1') + `<div class="ux-a" style="left:166px;top:452px;width:68px;height:40px;border-radius:14px;box-shadow:0 0 0 2000px rgba(10,5,2,.68)"></div>` +
+  `<div class="ux-a ux-glow" style="left:34px;top:316px;width:64px;height:40px;border-radius:12px;border:3px solid #ffd36a;box-shadow:0 0 14px 4px #ffd36a"></div>` +
+  `<svg class="ux-a" style="left:0;top:0" width="400" height="720"><path d="M190 452 C 160 400, 110 400, 76 362" fill="none" stroke="#ffd36a" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/><path d="M68 352 l18 2 -6 16z" fill="#ffd36a"/></svg>` +
+  pan(40, 560, 320, 90, `<div class="ux-txt" style="left:0;width:314px;text-align:center;top:14px;font-size:18px;white-space:normal;line-height:1.3">Ce client veut des crevettes.<br>Touche la colonne qui en a en haut.</div>`) + txt(344, 664, '1 / 3', 15, 'color:#f4e3c4') + hand(200, 488, 'data-show="1.2-9"') + tap(200, 490, 2.6),
+};
+// la jauge du tapis : 19/30 → 28/30, orange puis rouge, tremble au-delà de 85 %
+function gauge(){
+  return patch(36, 412, 328, 32) + `<div class="ux-a" style="left:40px;top:418px;width:320px;height:22px" >` +
+    A(0, 0, 320, 22, '', '', 'background:#5a3a22;border-radius:8px') + A(2, 2, 316, 18, '', '', 'background:#3a2416;border-radius:6px') +
+    `<div class="ux-a" style="left:3px;top:3px;height:16px;width:200px;border-radius:5px;background:#e8a628" data-tw="width,200,293,.5,4.5"></div>` +
+    `<div class="ux-a" style="left:3px;top:3px;height:16px;width:200px;border-radius:5px;background:#e0383e" data-show="3.4-9" data-tw="width,200,293,.5,4.5"></div>` +
+    `<div class="ux-txt" style="left:0;width:320px;text-align:center;top:2px;font-size:14px;font-weight:700" data-count="19,28,.5,4.5" data-suffix="/30">19/30</div></div>`;
+}
+function coinFly(){
+  return tap(CX[2], 520, 1.2) + `<div class="ux-a" data-show="2-2.8" style="left:0;top:0;width:400px;height:720px" data-tw="x,0,72,2,2.8;y,0,-322,2,2.8">${coin(290, 344, 9)}</div>`;
+}
+
+// ---------- sections ----------
+const S = [
+  {h: 'La carte : trouver son prochain niveau', p: 'Tu ouvres la carte pour jouer le niveau 24.', v: [
+    ['A0', 'Actuel', 'La liste des restaurants, le tien ouvert. Ton niveau est au milieu de la liste, il faut le trouver.'],
+    ['A1', 'Bouton Niveau 24 toujours en bas (par défaut)', 'La carte ne change pas. Un gros bouton en bas lance ton prochain niveau, où que tu sois dans la liste.'],
+    ['A2', 'Un chemin', 'Les niveaux sur un chemin qui monte, dans la salle du restaurant. Le chef est posé sur ton niveau. Le nom du restaurant reste en haut.'],
+    ['A3', 'Un restaurant par écran', 'Grande image du restaurant, on glisse pour passer au suivant. Ses 10 niveaux en dessous, et Jouer en bas.']]},
+  {h: 'Avant de jouer : la fiche du niveau', p: 'Tu touches le niveau 24. Tu as un Tapis +4 en réserve.', v: [
+    ['B0', 'Actuel', 'La partie part tout de suite. Les objectifs des étoiles ne se voient qu\'à la fin, et le Tapis +4 part tout seul.'],
+    ['B1', 'Fiche avec les 3 étoiles', 'Une fenêtre dit ce qu\'il faut faire pour chaque étoile, puis JOUER.'],
+    ['B2', 'Fiche, et on choisit ce qu\'on emporte (par défaut)', 'La même fiche, avec le Tapis +4 à cocher. Il ne part plus sans toi.']]},
+  {h: 'En partie : voir que le tapis se remplit', p: 'Le tapis passe de 19 à 28 plats sur 30.', v: [
+    ['C0', 'Actuel', 'La jauge 19/30 entre le tapis et les colonnes. Elle tremble au-delà de 85 %.'],
+    ['C1', 'Le tapis rougit', 'Plus de jauge : le bord du tapis s\'allume en orange, puis clignote en rouge quand il est presque plein.'],
+    ['C2', '30 cases', 'Une case par place, qui se remplit plat par plat. On compte d\'un coup d\'œil ce qui reste.'],
+    ['C3', 'Jauge et alerte (par défaut)', 'La jauge reste. Presque plein, un message apparaît et Renvoyer s\'allume.']]},
+  {h: 'En partie : savoir quelle colonne toucher', p: 'Les clients veulent des tartelettes, un croissant et des cupcakes. Seule la colonne du milieu a une tartelette en haut.', v: [
+    ['D0', 'Actuel', 'Aucune aide : on regarde les bulles et le haut des colonnes.'],
+    ['D1', 'Halo sur ce qui sert', 'Le plat du haut brille quand un client assis l\'attend.'],
+    ['D2', 'Une main si tu attends (par défaut)', 'Rien tant que tu joues. Après 3 s sans toucher, une main montre une bonne colonne.'],
+    ['D3', 'Le reste s\'assombrit', 'Les colonnes dont le haut ne sert à personne sont plus sombres.']]},
+  {h: 'En partie : suivre ses étoiles', p: 'Tu joues depuis 48 s. Tu touches Annuler.', v: [
+    ['E0', 'Actuel', 'Rien pendant la partie. On découvre à la fin qu\'un bonus a coûté une étoile.'],
+    ['E1', 'Étoiles et chrono en bas', 'Les 3 étoiles à gauche des bonus, le temps qui reste à droite. L\'étoile Sans bonus s\'éteint quand tu en prends un.'],
+    ['E2', 'Chrono seulement la dernière minute (par défaut)', 'Rien à l\'écran, sauf quand l\'étoile du temps va partir : un petit chrono rouge à côté de la pause.']]},
+  {h: 'En partie : comprendre les bonus', p: 'Tu ne sais pas ce que fait le 3e bonus.', v: [
+    ['F0', 'Actuel', 'Trois icônes sans nom. Un tap les utilise tout de suite.'],
+    ['F1', 'Boutons avec leur nom', 'Trois boutons plus larges : icône et nom.'],
+    ['F2', 'Explication au premier tap (par défaut)', 'La première fois seulement, une bulle dit ce qu\'il fait. Un 2e tap l\'utilise.'],
+    ['F3', 'Le bon bonus s\'allume', 'Renvoyer saute quand des plats inutiles tournent. Annuler est gris tant qu\'il n\'y a rien à annuler.']]},
+  {h: 'Fin de niveau gagné', p: 'Tu gagnes avec 2 étoiles en 3 min 32.', v: [
+    ['G0', 'Actuel', 'Bravo, les étoiles, les objectifs, les clients, les pièces, Rejouer et Suivant.'],
+    ['G1', 'Le restaurant avance (par défaut)', 'À la place des clients, les 10 niveaux du restaurant : le 25 s\'ouvre. Les pièces comptent. Le bouton dit le niveau suivant.'],
+    ['G2', 'Le jeu reste derrière', 'Un panneau monte du bas sur la partie figée, sans changer d\'écran.']]},
+  {h: 'Tapis bouché : après une défaite', p: 'Le tapis est plein. 12 plats qui tournaient n\'étaient attendus par personne.', v: [
+    ['H0', 'Actuel', 'Tapis bouché, les pièces, Rejouer et Carte. Rien ne dit pourquoi.'],
+    ['H1', 'Encore une chance', 'Utiliser un Renvoyer pour vider le tapis et continuer la partie.'],
+    ['H2', 'Ce qui a bouché (par défaut)', 'Les plats qui tournaient pour rien, et une phrase pour la prochaine fois.']]},
+  {h: 'Pause', p: 'Tu mets en pause pendant la partie.', v: [
+    ['I0', 'Actuel', 'Reprendre et Carte.'],
+    ['I1', 'Recommencer, son et musique (par défaut)', 'Recommencer en plus, et deux boutons pour couper le son et la musique.'],
+    ['I2', 'Et les objectifs', 'La même chose, avec où tu en es pour chaque étoile.']]},
+  {h: 'Boutique : voir la déco avant de l\'acheter', p: 'Les Lanternes dorées coûtent 400, tu as 340 pièces.', v: [
+    ['J0', 'Actuel', 'La carte de l\'objet et son prix. Un tap achète, sans voir le résultat.'],
+    ['J1', 'Essayer en plein écran (par défaut)', 'Un tap montre la salle avec la déco. Acheter en bas, ou ce qui manque.'],
+    ['J2', 'La salle en haut de la boutique', 'La salle reste en haut et change dès qu\'on touche un objet.']]},
+  {h: 'Écran titre', p: 'Tu ouvres le jeu.', v: [
+    ['K0', 'Actuel', 'JOUER ouvre la carte.'],
+    ['K1', 'JOUER lance le niveau 24 (par défaut)', 'JOUER lance ton prochain niveau. La carte s\'ouvre avec le petit bouton dessous.']]},
+  {h: 'Servir un client : le retour', p: 'Tu envoies la 3e tartelette au client de droite en 4 s.', v: [
+    ['L0', 'Actuel', 'Le client mange, une pièce vole au compteur.'],
+    ['L1', 'Combo', 'Trois clients servis de suite rapidement : « Combo ×3 » et une pièce en plus.'],
+    ['L2', 'Le client est content (par défaut)', 'Sa bulle devient une coche verte, un cœur monte.']]},
+  {h: 'Premier niveau : apprendre à jouer', p: 'Un nouveau joueur, niveau 1.', v: [
+    ['M0', 'Actuel', 'Le niveau part sans explication.'],
+    ['M1', 'Une main et une phrase', 'La phrase remplace la jauge, la main tape la bonne colonne. On joue en même temps.'],
+    ['M2', 'Pas à pas (par défaut)', 'Tout est sombre sauf la colonne et la bulle du client. 3 étapes : envoyer, attendre, la jauge.']]},
+];
+document.getElementById('ux-sections').innerHTML = S.map(s => `<section><h2>${s.h}</h2><p>${s.p}</p><div class="row">${s.v.map(([id, name, desc]) => `<div class="variant" data-id="${id}"><div class="vhead"><span class="vid">${id}</span><span class="vname">${name}</span></div><p class="vdesc">${desc}</p><div class="phone"><div class="ux-scr"><div class="ux-g">${V[id]()}</div></div></div></div>`).join('')}</div></section>`).join('');
+
+// ---------- temps : boucle de 6 s, moments clés, ?at= ----------
+const DUR = 6;
+const ease = {lin: k => k, back: k => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }, out: k => 1 - (1 - k) * (1 - k)};
+const els = {show: [...document.querySelectorAll('[data-show]')], tw: [...document.querySelectorAll('[data-tw]')], count: [...document.querySelectorAll('[data-count]')], clock: [...document.querySelectorAll('[data-clock]')]};
+function apply(t){
+  els.show.forEach(e => { const [a, b] = e.dataset.show.split('-').map(Number); e.style.visibility = t >= a && t < b ? '' : 'hidden'; });
+  els.tw.forEach(e => {
+    const o = {x: 0, y: 0, scale: 1}; let set = {};
+    e.dataset.tw.split(';').forEach(seg => {
+      const [p, f, to, t0, t1, ez] = seg.split(','); const a = +f, b = +to, s = +t0, d = +t1;
+      if (t < s && p in set) return;
+      const k = Math.max(0, Math.min(1, (t - s) / (d - s))), v = a + (b - a) * (ease[ez || 'out'])(k);
+      set[p] = v;
+    });
+    Object.assign(o, set);
+    e.style.transform = `translate(${o.x}px,${o.y}px) scale(${o.scale})`;
+    if ('opacity' in set) e.style.opacity = set.opacity;
+    if ('width' in set) e.style.width = set.width + 'px';
+  });
+  els.count.forEach(e => { const [a, b, s, d] = e.dataset.count.split(',').map(Number); const k = Math.max(0, Math.min(1, (t - s) / (d - s))); e.textContent = (b > 30 ? '+' : '') + Math.round(a + (b - a) * k) + (e.dataset.suffix || ''); });
+  els.clock.forEach(e => { const s0 = +e.dataset.clock, t0 = +(e.dataset.clock0 || 0), v = Math.max(0, Math.ceil(s0 - Math.max(0, t - t0))); e.textContent = Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); });
+}
+let fixed = null, rate = 1, base = performance.now();
+const q = new URLSearchParams(location.search);
+if (q.has('at')) fixed = +q.get('at') / 1000;
+function loop(now){ apply(fixed !== null ? fixed : ((now - base) / 1000 * rate) % DUR); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+document.getElementById('ux-bar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const m = b.dataset.m;
+  document.querySelectorAll('#ux-bar button').forEach(x => x.classList.toggle('ux-on', x === b));
+  if (m === 'loop'){ fixed = null; rate = 1; base = performance.now(); }
+  else if (m === 'slow'){ fixed = null; rate = .35; base = performance.now(); }
+  else fixed = +m;
+});
+})();
+</script>
+<script src="../common/mock.js"></script>
+</body>
+</html>

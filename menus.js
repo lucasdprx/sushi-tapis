@@ -1,5 +1,6 @@
 // Écrans autour du jeu : titre, carte des restaurants, boutique, fin de niveau, sauvegarde, pièces, musique.
 // Choix faits sur maquettes (maquettes/ecrans-jeu) : carte M2, pièces P1, fin F2, boutique B1, restaurants R2.
+// maquettes/ux-refonte v1 : fiche du niveau B1, fin gagnée G1, seconde chance H1, pause I2, essai de déco J1, combo L1, tutoriel M2.
 // Partage les variables globales de index.html (state, newLevel, ctx, W, H, drawSprite, IMG…).
 
 // ---------- sauvegarde (navigateur) ----------
@@ -13,6 +14,9 @@ const SAVE = Object.assign({
   deco: {},            // déco utilisée
   seen: false,         // écran titre déjà vu
   sound: true,
+  music: true,         // musique (le son coupe tout)
+  tuto: false,         // tutoriel du niveau 1 déjà fait
+  got: {},             // objectifs d'étoile déjà réussis par niveau
   daily: {day: 0, last: ''},   // cadeau du jour : jours déjà pris dans la série, date du dernier pris
 }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
 SAVE.inv = [0,1,2,3].map(i => SAVE.inv[i] || 0);
@@ -82,6 +86,8 @@ MENU.open = restoOf(SAVE.level);
 
 function startLevel(n){
   level = n; RESTO = restoOf(n);
+  MENU.combo = null;
+  MENU.tuto = n === 1 && !SAVE.tuto ? {step: 1, t: 0, start: performance.now()} : null;
   newLevel(n);
   if (SAVE.inv[3] > 0){ SAVE.inv[3]--; saveGame(); CAPACITY += 4; SPACING = PERIM / CAPACITY; state.bigBelt = true; }
   layersDirty = true;
@@ -91,8 +97,16 @@ function startLevel(n){
 
 // ---------- pièces (P1 : une par client servi) ----------
 const HUD_COIN = {x: 362, y: 22};
-function onServed(q){
+function pushCoin(q){
   state.fx.push({kind:'coin', x:q.x, y:q.y-20, sx:q.x, sy:q.y-20, vx:0, vy:0, k:0, life:1, max:1, r:0, col:'rgba(0,0,0,0)'});
+}
+// combo (maquettes ux-refonte v1 : L1) : 3 clients servis de suite, chacun moins de 3 s après le précédent
+const COMBO_GAP = 3000;
+function onServed(q){
+  const S = state, now = performance.now();
+  pushCoin(q);
+  S.combo = S.lastServe && now - S.lastServe < COMBO_GAP ? (S.combo||1) + 1 : 1; S.lastServe = now;
+  if (S.combo >= 3){ pushCoin({x: q.x + 16, y: q.y}); MENU.combo = {n: S.combo, t: 0}; burst(W/2, 250, 'star', 12); }
 }
 // les pièces volent vers le compteur, puis comptent
 const _updateFx = updateFx;
@@ -106,11 +120,19 @@ updateFx = function(dt){
   });
   _updateFx(dt);
   MENU.coinPulse = Math.max(0, (MENU.coinPulse||0) - dt*4);
+  if (MENU.combo){ MENU.combo.t += dt; if (MENU.combo.t > 1.4) MENU.combo = null; }
 };
 const _drawFx = drawFx;
 drawFx = function(){
   _drawFx();
   state.fx.forEach(f => { if (f.kind === 'coin') drawCoin(f.x, f.y, 9); });
+  const C = MENU.combo;
+  if (C && MENU.scene === 'game'){
+    const s = easeBack(Math.min(1, C.t/0.25));
+    ctx.save(); ctx.globalAlpha = C.t > 1.1 ? Math.max(0, 1 - (C.t-1.1)/0.3) : 1;
+    ctx.translate(W/2, 250); ctx.scale(s, s); ctx.textAlign = 'center'; drawTitleText(`Combo ×${C.n}`, 0, 0, 40);
+    ctx.restore();
+  }
 };
 function drawCoin(x, y, r){
   const g = ctx.createRadialGradient(x-r*0.3, y-r*0.3, 1, x, y, r);
@@ -144,13 +166,15 @@ function levelOver(){
   setTimeout(() => {
     const win = S.over === 'win', got = win ? starsOf(S) : [false,false,false];
     const n = got.filter(Boolean).length, bonus = n * 10;
+    const prevLevel = SAVE.level;
     if (win){
+      SAVE.got[level] = (SAVE.got[level] || [false,false,false]).map((g, k) => g || got[k]);
       SAVE.coins += bonus;
       SAVE.stars[level] = Math.max(SAVE.stars[level]||0, n);
       SAVE.level = Math.max(SAVE.level, level + 1);
     }
     saveGame();
-    MENU.end = {win, got, n, coins: S.coins + bonus, level, t: 0, time: (S.ended - S.t0)/1000, bonusUsed: S.bonusUsed||0};
+    MENU.end = {win, got, n, coins: S.coins + bonus, level, t: 0, time: (S.ended - S.t0)/1000, bonusUsed: S.bonusUsed||0, prevLevel, chance: !win && S.bonus[2] > 0};
     MENU.scene = 'end';
   }, 1300);
 }
@@ -207,6 +231,12 @@ function drawIconButton(x, y, kind){
   if (kind === 'cart'){ ctx.beginPath(); ctx.moveTo(x-11,y-8); ctx.lineTo(x-7,y-8); ctx.lineTo(x-4,y+5); ctx.lineTo(x+8,y+5); ctx.lineTo(x+10,y-4); ctx.lineTo(x-6,y-4); ctx.stroke(); ctx.beginPath(); ctx.arc(x-3,y+10,2,0,7); ctx.arc(x+7,y+10,2,0,7); ctx.fill(); }
   else if (kind === 'back'){ ctx.beginPath(); ctx.moveTo(x+4,y-9); ctx.lineTo(x-5,y); ctx.lineTo(x+4,y+9); ctx.stroke(); }
   else if (kind === 'gift'){ roundRect(x-10, y-3, 20, 13, 2); ctx.stroke(); roundRect(x-12, y-8, 24, 6, 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y-8); ctx.lineTo(x, y+10); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x-4, y-11, 4, 3, 0.4, 0, 7); ctx.ellipse(x+4, y-11, 4, 3, -0.4, 0, 7); ctx.stroke(); }
+  else if (kind === 'close'){ ctx.beginPath(); ctx.moveTo(x-7,y-7); ctx.lineTo(x+7,y+7); ctx.moveTo(x+7,y-7); ctx.lineTo(x-7,y+7); ctx.stroke(); }
+  else if (kind === 'music'){
+    ctx.beginPath(); ctx.moveTo(x-4,y+7); ctx.lineTo(x-4,y-9); ctx.lineTo(x+8,y-11); ctx.lineTo(x+8,y+5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x-7,y+7,3.5,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(x+5,y+5,3.5,0,7); ctx.fill();
+    if (!(SAVE.music && SAVE.sound)){ ctx.beginPath(); ctx.moveTo(x-11,y-11); ctx.lineTo(x+11,y+11); ctx.stroke(); }
+  }
   else if (kind === 'pause'){ roundRect(x-7, y-9, 5, 18, 1.5); ctx.fill(); roundRect(x+2, y-9, 5, 18, 1.5); ctx.fill(); }
   else { // son
     ctx.beginPath(); ctx.moveTo(x-10,y-4); ctx.lineTo(x-5,y-4); ctx.lineTo(x+1,y-10); ctx.lineTo(x+1,y+10); ctx.lineTo(x-5,y+4); ctx.lineTo(x-10,y+4); ctx.closePath(); ctx.fill();
@@ -287,7 +317,119 @@ function drawMap(){
   drawIconButton(232, 26, 'sound'); drawIconButton(280, 26, 'cart');
   drawCoinsBox(358, 25, SAVE.coins - giftCoinsLeft(), MENU.gift && MENU.gift.pulse);
   if (MENU.gift) drawGift();
+  if (MENU.card) drawLevelCard();
 }
+
+// ---------- fiche du niveau (maquettes ux-refonte v1 : B1) : les 3 objectifs d'étoile, puis JOUER ----------
+function openLevelCard(n){ MENU.card = {n, t0: MENU.t}; sfx('tap'); }
+function starsGot(n){ return SAVE.got[n] || ((SAVE.stars[n]||0) >= 3 ? [true,true,true] : [false,false,false]); }
+function drawLevelCard(){
+  const C = MENU.card, p = Math.min(1, (MENU.t - C.t0)/0.25);
+  ctx.fillStyle = `rgba(30,18,10,${0.62*Math.min(1, p*2)})`; ctx.fillRect(0, 0, W, H);
+  const s = easeBack(p);
+  ctx.save(); ctx.translate(W/2, 360); ctx.scale(s, s); ctx.translate(-W/2, -360);
+  drawPanel(30, 160, 340, 400);
+  drawTitleText(`Niveau ${C.n}`, W/2, 220, 42);
+  drawIconButton(351, 176, 'close');
+  const got = starsGot(C.n);
+  ['Finir le niveau', 'Sans bonus', `Moins de ${STAR_TIME/60} min`].forEach((l, k) => {
+    drawStar(84, 290 + k*54, 17, got[k]);
+    ctx.fillStyle = '#fff'; ctx.font = '800 20px system-ui'; ctx.textAlign = 'left'; ctx.fillText(l, 116, 297 + k*54); ctx.textAlign = 'center';
+  });
+  const b = 1 + Math.sin(MENU.t*4.5)*0.03;
+  ctx.translate(200, 500); ctx.scale(b, b);
+  drawButton(-130, -38, 260, 76, '', 30);
+  ctx.fillStyle = '#5a2e12'; ctx.font = '800 30px system-ui'; ctx.fillText('JOUER', 16, 11); drawPlay(-56, 0, 24);
+  ctx.restore();
+}
+function cardTap(x, y){
+  const n = MENU.card.n;
+  if (Math.hypot(x-351, y-176) < 24 || x < 30 || x > 370 || y < 160 || y > 560){ MENU.card = null; sfx('tap'); return; }
+  if (x > 70 && x < 330 && y > 462 && y < 538){ MENU.card = null; sfx('tap'); startLevel(n); }
+}
+
+// ---------- premier niveau pas à pas (maquettes ux-refonte v1 : M2) ----------
+// 1 : envoyer le plat d'un client (seule sa colonne répond), 2 : le tapis l'apporte, 3 : la jauge ; puis on joue
+function tutoUpdate(dt){
+  const T = MENU.tuto, S = state;
+  if (!T || MENU.scene !== 'game' || S.over) return;
+  T.t += dt;
+  if (T.step === 1 && T.col == null){
+    for (let i=0;i<S.seats.length;i++){
+      const c = S.seats[i]; if (!c || c.got >= c.n || c.age < 0.5) continue;
+      const j = S.cols.findIndex(col => col[0] === c.t);
+      if (j >= 0){ T.seat = i; T.col = j; break; }
+    }
+    if (T.col == null && T.t > 4){ T.step = 3; T.t = 0; }   // pas de coup évident : on passe à la jauge
+  }
+  if (T.step === 2){ const c = S.seats[T.seat]; if (!c || c.got > T.got0 || T.t > 6){ T.step = 3; T.t = 0; } }
+}
+function endTuto(){
+  state.t0 += performance.now() - MENU.tuto.start;   // le tutoriel ne compte pas pour l'étoile « vite »
+  MENU.tuto = null; SAVE.tuto = true; saveGame();
+}
+function bubbleOf(i){ const q = seatPos(i), side = q.x > W/2 ? 1 : -1; return {x: q.x + side*58, y: q.y - 8}; }
+function drawHand(x, y){
+  ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.roundRect(-6, 0, 12, 34, 6); ctx.roundRect(-15, 22, 32, 30, 11); ctx.roundRect(-24, 26, 16, 13, 6);
+  ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.strokeStyle = 'rgba(90,46,18,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, 30); ctx.lineTo(1, 38); ctx.moveTo(9, 30); ctx.lineTo(9, 38); ctx.stroke();
+  ctx.restore();
+}
+function drawTuto(){
+  const T = MENU.tuto, S = state;
+  if (T.step === 1 && T.col == null) return;
+  const holes = []; let lines, ring = null, arrow = null, hand = null;
+  if (T.step === 1){
+    const r = colRect(T.col), B = bubbleOf(T.seat);
+    holes.push([r.x+2, COL.y-2, r.w-4, 42, 12], [B.x-30, B.y-20, 60, 40, 12]);
+    ring = [B.x-30, B.y-20, 60, 40]; arrow = [r.x + r.w/2, COL.y - 4, B.x, B.y + 22]; hand = [r.x + r.w/2, COL.y + 24];
+    lines = ['Ce client attend ce plat.', 'Touche la colonne qui l\'a en haut.'];
+  } else if (T.step === 2){
+    const B = bubbleOf(T.seat);
+    holes.push([0, 56, W, 340, 40]); ring = [B.x-30, B.y-20, 60, 40];
+    lines = ['Le tapis l\'apporte au client.'];
+  } else {
+    holes.push([34, 412, 332, 34, 10]); ring = [34, 412, 332, 34];
+    lines = ['Tapis plein : c\'est perdu.', 'Envoie seulement ce qui est demandé.'];
+  }
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,5,2,0.68)'; ctx.beginPath(); ctx.rect(0, 0, W, H);
+  holes.forEach(([x, y, w, h, r]) => ctx.roundRect(x, y, w, h, r)); ctx.fill('evenodd');
+  if (ring){
+    ctx.globalAlpha = 0.6 + Math.sin(T.t*6)*0.4; ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 4; ctx.shadowColor = '#ffd36a'; ctx.shadowBlur = 12;
+    roundRect(ring[0], ring[1], ring[2], ring[3], 12); ctx.stroke(); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  }
+  if (arrow){
+    const [ax, ay, bx, by] = arrow, cx = (ax + bx)/2 + (bx < ax ? -40 : 40), cy = Math.min(ay, by) - 10;
+    ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cx, cy, bx, by); ctx.stroke(); ctx.setLineDash([]);
+    const a = Math.atan2(by - cy, bx - cx);
+    ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a)*8, by + Math.sin(a)*8);
+    ctx.lineTo(bx + Math.cos(a+2.5)*16, by + Math.sin(a+2.5)*16); ctx.lineTo(bx + Math.cos(a-2.5)*16, by + Math.sin(a-2.5)*16); ctx.fill();
+  }
+  if (hand) drawHand(hand[0], hand[1] - Math.abs(Math.sin(T.t*4))*12);
+  const ph = T.step === 3 ? 116 : 90;
+  drawPanel(40, 560, 320, ph);
+  ctx.fillStyle = '#fff'; ctx.font = '800 18px system-ui'; ctx.textAlign = 'center';
+  lines.forEach((l, k) => ctx.fillText(l, W/2, 596 + k*26 + (lines.length === 1 ? 10 : 0)));
+  if (T.step === 3){ ctx.fillStyle = '#ffd36a'; ctx.fillText('Touche pour jouer', W/2, 656); }
+  ctx.fillStyle = '#f4e3c4'; ctx.font = '700 15px system-ui'; ctx.textAlign = 'right'; ctx.fillText(`${T.step} / 3`, 352, 560 + ph + 20); ctx.textAlign = 'center';
+  ctx.restore();
+}
+// pendant le tutoriel, seul le geste demandé passe au jeu (après la pause, qui reste possible)
+cv.addEventListener('pointerdown', e => {
+  const T = MENU.tuto;
+  if (!T || MENU.scene !== 'game' || MENU.paused || state.over) return;
+  const b = cv.getBoundingClientRect(), x = (e.clientX-b.left)/b.width*W, y = (e.clientY-b.top)/b.height*H;
+  if (Math.hypot(x - PAUSE_BTN.x, y - PAUSE_BTN.y) < 24) return;
+  if (T.step === 1 && T.col != null){
+    const r = colRect(T.col);
+    if (x >= r.x && x < r.x + r.w && y >= COL.y - 20 && y < COL.y + COL.h){ T.step = 2; T.t = 0; T.got0 = state.seats[T.seat].got; return; }
+  }
+  if (T.step === 3 && T.t > 0.6) endTuto();
+  e.stopImmediatePropagation();
+}, true);
 
 // ---------- cadeau du jour (maquettes recompense-jour v1 : J2 bouton dans la barre, C1 calendrier 7 jours, R1 un jour sauté = retour au jour 1) ----------
 const GIFT_BTN = {x: 184, y: 26};
@@ -418,14 +560,50 @@ function drawShop(){
       ctx.fillStyle = '#fff'; ctx.font = '900 15px system-ui'; ctx.textAlign = 'left'; ctx.fillText(it.price, cx-8, ty+19); ctx.textAlign = 'center';
     }
   });
+  if (MENU.preview) drawPreview();
+}
+// essayer une déco avant de l'acheter (maquettes ux-refonte v1 : J1) : la salle du Sushi habillée en plein écran
+function drawPreview(){
+  const P = MENU.preview, it = shopItems()[P.i];
+  if (!it || it.owned){ MENU.preview = null; return; }
+  ctx.save(); ctx.globalAlpha = Math.min(1, (MENU.t - P.t0)/0.2);
+  const keep = RESTO; RESTO = 0;
+  const bg = IMG[it.id === 'bg' ? 'bg_gold' : decoKey('bg')];
+  if (bg){ const s = Math.max(W/bg.width, H/bg.height); ctx.drawImage(bg, (W-bg.width*s)/2, 0, bg.width*s, bg.height*s); }
+  if (it.id === 'bg') drawSprite(decoKey('chef'), 110, 210, 180, 180);
+  else if (it.id === 'chef') drawSprite('chef_red', 90, 170, 220, 220);
+  else if (it.id === 'belt'){ const im = IMG.belt_wood; if (im){ const h = 360*im.height/im.width; drawSprite('belt_wood', 20, 290 - h/2, 360, h); } }
+  else { const was = SAVE.deco.column; SAVE.deco.column = true; for (let i=0;i<COL.n;i++){ const r = colRect(i); drawColumnTray(r.x+3, 250, r.w-6, 260); } SAVE.deco.column = was; }
+  RESTO = keep;
+  drawIconButton(36, 30, 'back');
+  drawPanel(20, 556, 360, 154);
+  ctx.fillStyle = '#fff'; ctx.font = '900 22px system-ui'; ctx.textAlign = 'left'; ctx.fillText(it.name, 38, 592); ctx.textAlign = 'center';
+  drawCoinsBox(326, 585, SAVE.coins, MENU.shake);
+  const can = SAVE.coins >= it.price;
+  if (!can) ctx.filter = 'grayscale(1) brightness(0.8)';
+  drawButton(40, 612, 320, 64, '', 22); ctx.filter = 'none';
+  ctx.fillStyle = '#5a2e12'; ctx.font = '800 22px system-ui'; ctx.fillText('Acheter', W/2 - 30, 652);
+  drawCoin(W/2 + 40, 644, 10); ctx.textAlign = 'left'; ctx.fillText(it.price, W/2 + 56, 652); ctx.textAlign = 'center';
+  if (!can){ ctx.fillStyle = '#ffd36a'; ctx.font = '800 15px system-ui'; ctx.fillText(`Il manque ${it.price - SAVE.coins} pièces`, W/2, 697); }
+  ctx.restore();
+}
+function previewTap(x, y){
+  const it = shopItems()[MENU.preview.i];
+  if (Math.hypot(x-36, y-30) < 24){ MENU.preview = null; sfx('tap'); return; }
+  if (x < 40 || x > 360 || y < 612 || y > 676) return;
+  if (SAVE.coins < it.price){ MENU.shake = 1; sfx('bad'); return; }
+  SAVE.coins -= it.price; SAVE.owned[it.id] = true; SAVE.deco[it.id] = true; layersDirty = true;
+  saveGame(); sfx('bonus'); MENU.preview = null;
 }
 function shopTap(x, y){
+  if (MENU.preview) return previewTap(x, y);
   if (Math.hypot(x-36, y-30) < 24){ MENU.scene = 'map'; return; }
   if (y > 72 && y < 112){ MENU.tab = x < W/2 ? 'bonus' : 'deco'; return; }
   shopItems().forEach((it, i) => {
     const r = shopRect(i);
     if (x < r.x || x > r.x+r.w || y < r.y || y > r.y+r.h+14) return;
     if (MENU.tab === 'deco' && it.owned){ SAVE.deco[it.id] = !SAVE.deco[it.id]; saveGame(); layersDirty = true; sfx('tap'); return; }
+    if (MENU.tab === 'deco'){ MENU.preview = {i, t0: MENU.t}; sfx('tap'); return; }
     if (SAVE.coins < it.price){ MENU.shake = 1; sfx('bad'); return; }
     SAVE.coins -= it.price;
     if (MENU.tab === 'bonus') SAVE.inv[it.inv] += it.n;
@@ -438,6 +616,7 @@ function shopTap(x, y){
 function drawEnd(dt){
   const E = MENU.end; E.t += dt;
   drawBg(0.5);
+  if (!E.win && E.chance) return drawChance(E);
   drawTitleText(E.win ? 'BRAVO !' : 'TAPIS BOUCHÉ', W/2, 120, E.win ? 52 : 38);
   if (E.win){
     for (let k=0;k<3;k++){
@@ -451,17 +630,97 @@ function drawEnd(dt){
     const lines = ['Niveau gagné', 'Aucun bonus', `Moins de ${STAR_TIME/60} min`];
     ctx.font = '700 15px system-ui';
     lines.forEach((l, k) => { ctx.fillStyle = E.got[k] ? '#fff' : 'rgba(255,255,255,0.5)'; ctx.fillText((E.got[k] ? '✓ ' : '✗ ') + l, W/2, 292 + k*22); });
+    drawRestoProgress(E);
+  } else {
+    [0,2,3].forEach((c, i) => drawSprite('client'+c, 22 + i*122, 372 - (i===1?14:0), 112, 112));
   }
-  [0,2,3].forEach((c, i) => { const hop = E.win ? Math.abs(Math.sin(E.t*6 + i))*8 : 0; drawSprite('client'+c, 22 + i*122, 372 - hop - (i===1?14:0), 112, 112); });
   drawCoin(W/2 - 46, 538, 15);
   ctx.fillStyle = '#fff'; ctx.font = '900 34px system-ui'; ctx.textAlign = 'left'; ctx.fillText('+' + Math.min(E.coins, Math.floor(E.t*60)), W/2 - 24, 550); ctx.textAlign = 'center';
-  drawButton(30, 600, 160, 66, '↻ Rejouer', 20);
-  drawButton(210, 600, 160, 66, E.win ? 'Suivant' : 'Carte', 20);
+  if (E.win){
+    const last = E.level + 1 > RESTOS.length*PER_RESTO;
+    drawButton(26, 600, 76, 70, '↻', 32);
+    const b = 1 + Math.sin(MENU.t*4.5)*0.03;
+    ctx.save(); ctx.translate(244, 635); ctx.scale(b, b);
+    drawButton(-130, -35, 260, 70, '', 24);
+    ctx.fillStyle = '#5a2e12'; ctx.font = '800 24px system-ui';
+    if (last) ctx.fillText('Carte', 0, 9);
+    else { ctx.fillText(`Niveau ${E.level + 1}`, -12, 9); drawPlay(66, 0, 18); }
+    ctx.restore();
+  } else {
+    drawButton(30, 600, 160, 66, '↻ Rejouer', 20);
+    drawButton(210, 600, 160, 66, 'Carte', 20);
+  }
+}
+function drawPlay(x, y, s){
+  ctx.fillStyle = '#5a2e12'; ctx.beginPath(); ctx.moveTo(x - s*0.45, y - s*0.55); ctx.lineTo(x + s*0.55, y); ctx.lineTo(x - s*0.45, y + s*0.55); ctx.closePath(); ctx.fill();
+}
+function drawPanel(x, y, w, h){
+  ctx.fillStyle = 'rgba(58,36,22,0.94)'; roundRect(x, y, w, h, 18); ctx.fill();
+  ctx.strokeStyle = '#2a170c'; ctx.lineWidth = 3; ctx.stroke();
+}
+// rond de niveau comme sur la carte : fait (doré), en cours (doré qui respire), fermé (gris)
+function drawLevelNode(x, y, r, n, kind, sc){
+  if (kind === 'cur') r += Math.sin(MENU.t*4)*1.5;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc||1, sc||1);
+  ctx.fillStyle = '#3a2416'; ctx.beginPath(); ctx.arc(0, 3, r, 0, 7); ctx.fill();
+  if (kind === 'lock') ctx.fillStyle = '#8a7a6a';
+  else { const g = ctx.createRadialGradient(-r*0.3, -r*0.35, 1, 0, 0, r); g.addColorStop(0,'#fff7c8'); g.addColorStop(0.6,'#ffd36a'); g.addColorStop(1,'#c88a20'); ctx.fillStyle = g; }
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#5a2e12'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = kind === 'lock' ? '#4a3a2a' : '#5a2e12'; ctx.font = `900 ${Math.round(r*0.8)}px system-ui`; ctx.fillText(n, 0, r*0.28);
+  ctx.restore();
+}
+// fin gagnée (maquettes ux-refonte v1 : G1) : les 10 niveaux du restaurant, le gagné se dore, le suivant s'ouvre
+function drawRestoProgress(E){
+  const k = restoOf(E.level), first = k*PER_RESTO + 1;
+  drawPanel(24, 348, 352, 150);
+  ctx.fillStyle = '#fff'; ctx.font = '900 20px system-ui'; ctx.textAlign = 'left'; ctx.fillText(RESTOS[k].name, 40, 381);
+  ctx.textAlign = 'right'; ctx.font = '800 16px system-ui';
+  const tot = `${restoStars(k)} / ${PER_RESTO*3}`; ctx.fillText(tot, 360, 380);
+  drawStar(360 - ctx.measureText(tot).width - 13, 374, 9, true); ctx.textAlign = 'center';
+  const win1 = E.level === E.prevLevel, open1 = E.level + 1 > E.prevLevel && restoOf(E.level + 1) === k;
+  for (let i=0;i<PER_RESTO;i++){
+    const n = first + i, x = 56 + (i%5)*72, y = 418 + Math.floor(i/5)*46;
+    let kind = n < E.prevLevel ? 'done' : n === E.prevLevel ? 'cur' : 'lock', sc = 1;
+    if (n === E.level && win1){ const p = (E.t - 1.8)/0.3; if (p >= 0){ kind = 'done'; sc = easeBack(Math.min(1, p)); } }
+    if (n === E.level + 1 && open1){ const p = (E.t - 2.6)/0.3; if (p >= 0){ kind = 'cur'; sc = easeBack(Math.min(1, p)); if (!E.opened){ E.opened = true; sfx('take'); } } }
+    drawLevelNode(x, y, kind === 'cur' ? 21 : 19, n, kind, sc);
+  }
+}
+// tapis bouché (maquettes ux-refonte v1 : H1) : un Renvoyer vide le tapis et la partie reprend
+function drawChance(E){
+  drawTitleText('TAPIS BOUCHÉ', W/2, 134, 38);
+  drawPanel(40, 190, 320, 190);
+  ctx.fillStyle = '#ffd36a'; ctx.font = '900 22px system-ui'; ctx.fillText('Encore une chance ?', W/2, 230);
+  drawSprite('button', 170, 258, 60, 64); drawBonusIcon('return', 200, 289);
+  ctx.fillStyle = '#d8323c'; ctx.beginPath(); ctx.arc(226, 264, 10, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.fillText(state.bonus[2], 226, 268);
+  ctx.font = '800 18px system-ui'; ctx.fillText('Renvoyer', W/2, 354);
+  const b = 1 + Math.sin(MENU.t*4.5)*0.03;
+  ctx.save(); ctx.translate(200, 438); ctx.scale(b, b); drawButton(-130, -38, 260, 76, 'Continuer', 26); ctx.restore();
+  ctx.fillStyle = '#f4e3c4'; ctx.font = '700 18px system-ui'; ctx.fillText('Abandonner', W/2, 534);
+  const tw = ctx.measureText('Abandonner').width; ctx.fillRect(W/2 - tw/2, 538, tw, 2);
+}
+function continueLevel(){
+  const S = state;
+  S.t0 += performance.now() - S.ended;   // le temps passé sur cet écran ne compte pas pour l'étoile « vite »
+  S.over = null; S.ended = 0; MENU.end = null; MENU.scene = 'game';
+  useBonus(2);
 }
 function endTap(x, y){
+  const E = MENU.end;
+  if (!E.win && E.chance){
+    if (x > 70 && x < 330 && y > 400 && y < 476){ sfx('tap'); continueLevel(); }
+    else if (x > 100 && x < 300 && y > 508 && y < 552){ E.chance = false; E.t = 0; sfx('tap'); }
+    return;
+  }
   if (y < 600 || y > 670) return;
-  if (x < W/2) startLevel(MENU.end.level);
-  else if (MENU.end.win && MENU.end.level + 1 <= RESTOS.length*PER_RESTO) startLevel(MENU.end.level + 1);
+  if (E.win){
+    if (x < 104) startLevel(E.level);
+    else if (x > 112){ if (E.level + 1 <= RESTOS.length*PER_RESTO) startLevel(E.level + 1); else MENU.scene = 'map'; }
+    return;
+  }
+  if (x < W/2) startLevel(E.level);
   else MENU.scene = 'map';
 }
 
@@ -469,28 +728,47 @@ function endTap(x, y){
 const PAUSE_BTN = {x: 26, y: 24};
 MENU.paused = false;
 const _update = update;
-update = function(dt){ if (!MENU.paused) _update(dt); };
+update = function(dt){ if (!MENU.paused){ _update(dt); tutoUpdate(dt); } };
 const _draw = draw;
 draw = function(){
   _draw();
   if (MENU.scene !== 'game' || state.over) return;
   ctx.textAlign = 'center';
+  if (MENU.tuto && !MENU.paused) drawTuto();
   if (!MENU.paused){ drawIconButton(PAUSE_BTN.x, PAUSE_BTN.y, 'pause'); return; }
+  // pause (maquettes ux-refonte v1 : I2) : où en sont les étoiles, recommencer, son et musique
+  const S = state;
   ctx.fillStyle = 'rgba(30,18,10,0.7)'; ctx.fillRect(0, 0, W, H);
-  drawTitleText('PAUSE', W/2, 250, 52);
-  drawButton(90, 310, 220, 70, 'Reprendre', 24);
-  drawButton(90, 400, 220, 70, 'Carte', 24);
+  drawTitleText('PAUSE', W/2, 122, 48);
+  drawPanel(40, 150, 320, 160);
+  const left = Math.max(0, STAR_TIME - (MENU.pausedAt - S.t0)/1000);
+  [['Finir le niveau', false, `${S.served} / ${S.total}`], ['Sans bonus', !S.bonusUsed, ''],
+   [`Moins de ${STAR_TIME/60} min`, left > 0, left > 0 ? `reste ${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}` : '']].forEach(([l, on, r], k) => {
+    const y = 182 + k*46;
+    drawStar(70, y, 14, on);
+    ctx.fillStyle = '#fff'; ctx.font = '800 17px system-ui'; ctx.textAlign = 'left'; ctx.fillText(l, 96, y + 6);
+    ctx.fillStyle = '#ffd36a'; ctx.font = '800 15px system-ui'; ctx.textAlign = 'right'; ctx.fillText(r, 346, y + 5);
+    ctx.textAlign = 'center';
+  });
+  drawButton(70, 336, 260, 74, 'Reprendre', 26);
+  drawButton(70, 422, 260, 64, '↻ Recommencer', 21);
+  drawButton(70, 498, 260, 64, 'Carte', 21);
+  [['sound', 162], ['music', 238]].forEach(([k, x]) => { ctx.save(); ctx.translate(x, 621); ctx.scale(1.5, 1.5); drawIconButton(0, 0, k); ctx.restore(); });
 };
 function pauseTap(x, y){
   if (!MENU.paused){
     if (Math.hypot(x - PAUSE_BTN.x, y - PAUSE_BTN.y) > 24) return false;
     MENU.paused = true; MENU.pausedAt = performance.now(); sfx('tap'); return true;
   }
-  if (x > 90 && x < 310 && y > 310 && y < 380){          // reprendre : le temps de pause ne compte pas pour l'étoile « vite »
+  const inBtn = (y0, h) => x > 70 && x < 330 && y > y0 && y < y0 + h;
+  if (inBtn(336, 74)){                                    // reprendre : le temps de pause ne compte pas pour l'étoile « vite »
     state.t0 += performance.now() - MENU.pausedAt; MENU.paused = false; sfx('tap');
-  } else if (x > 90 && x < 310 && y > 400 && y < 470){   // carte : la partie est abandonnée, les pièces gagnées sont gardées
+  } else if (inBtn(422, 64)){                             // recommencer
+    MENU.paused = false; sfx('tap'); startLevel(level);
+  } else if (inBtn(498, 64)){                             // carte : la partie est abandonnée, les pièces gagnées sont gardées
     MENU.paused = false; saveGame(); MENU.open = restoOf(level); MENU.scene = 'map'; sfx('tap');
-  }
+  } else if (Math.hypot(x - 162, y - 621) < 32){ SAVE.sound = !SAVE.sound; saveGame(); music.apply(); sfx('tap'); }
+  else if (Math.hypot(x - 238, y - 621) < 32){ SAVE.music = !SAVE.music; saveGame(); music.apply(); sfx('tap'); }
   return true;
 }
 // avant le clic du jeu (index.html) : pendant une partie, le bouton pause et l'écran de pause passent en premier
@@ -517,6 +795,7 @@ function menuTap(x, y){
   if (MENU.scene === 'shop') return shopTap(x, y);
   if (MENU.scene === 'end') return endTap(x, y);
   if (MENU.scene === 'map'){
+    if (MENU.card) return cardTap(x, y);
     if (MENU.gift) return giftTap(x, y);
     if (y < 50){
       if (Math.hypot(x-GIFT_BTN.x, y-GIFT_BTN.y) < 22){ openGift(); return; }
@@ -530,7 +809,7 @@ function menuTap(x, y){
         return;
       }
       if (it.kind === 'node' && Math.hypot(x-it.x, y-it.y) < 32){
-        if (it.n <= SAVE.level){ sfx('tap'); startLevel(it.n); } else sfx('bad');
+        if (it.n <= SAVE.level) openLevelCard(it.n); else sfx('bad');
         return;
       }
     }
@@ -544,7 +823,7 @@ cv.addEventListener('pointerdown', e => {
   MENU.drag = {y: e.clientY, s: MENU.scroll, moved: gliding, pts: [{t: performance.now(), s: MENU.scroll}]};
 }, true);
 cv.addEventListener('pointermove', e => {
-  const D = MENU.drag; if (!D || MENU.scene !== 'map' || MENU.gift) return;
+  const D = MENU.drag; if (!D || MENU.scene !== 'map' || MENU.gift || MENU.card) return;
   const k = W / cv.getBoundingClientRect().width, dy = (e.clientY - D.y) * k;
   if (Math.abs(dy) > 6) D.moved = true;
   if (D.moved){
@@ -567,19 +846,19 @@ function glideMap(dt){
   const max = mapMaxScroll(), s = MENU.scroll + MENU.vel * dt;
   MENU.scroll = Math.max(0, Math.min(max, s));
   MENU.vel *= Math.exp(-dt * 2.6);
-  if (s <= 0 || s >= max || Math.abs(MENU.vel) < 12 || MENU.gift || MENU.scene !== 'map') MENU.vel = 0;
+  if (s <= 0 || s >= max || Math.abs(MENU.vel) < 12 || MENU.gift || MENU.card || MENU.scene !== 'map') MENU.vel = 0;
 }
 // le tap de la carte part au relâché pour ne pas lancer un niveau en faisant défiler
 const _menuTap = menuTap;
 menuTap = function(x, y){
-  if (MENU.scene === 'map' && y >= 50 && !MENU.gift){ MENU.pendingTap = {x, y}; return; }
+  if (MENU.scene === 'map' && y >= 50 && !MENU.gift && !MENU.card){ MENU.pendingTap = {x, y}; return; }
   _menuTap(x, y);
 };
 cv.addEventListener('pointerup', e => {
   const P = MENU.pendingTap; MENU.pendingTap = null;
   if (P && MENU.scene === 'map' && !(MENU.drag && MENU.drag.moved)) _menuTap(P.x, P.y);
 }, true);
-addEventListener('wheel', e => { if (MENU.scene === 'map' && !MENU.gift){ const max = mapMaxScroll(); MENU.vel = 0; MENU.scroll = Math.max(0, Math.min(max, MENU.scroll + e.deltaY*0.5)); } });
+addEventListener('wheel', e => { if (MENU.scene === 'map' && !MENU.gift && !MENU.card){ const max = mapMaxScroll(); MENU.vel = 0; MENU.scroll = Math.max(0, Math.min(max, MENU.scroll + e.deltaY*0.5)); } });
 
 // ---------- musique d'ambiance (jouée par le jeu) ----------
 const music = (() => {
@@ -612,7 +891,7 @@ const music = (() => {
       next = ac.currentTime + 0.1; this.apply();
       timer = setInterval(tick, 100);
     },
-    apply(){ if (gain) gain.gain.value = SAVE.sound ? 0.05 : 0; },
+    apply(){ if (gain) gain.gain.value = SAVE.sound && SAVE.music ? 0.05 : 0; },
   };
 })();
 // les bruitages suivent aussi le bouton son
