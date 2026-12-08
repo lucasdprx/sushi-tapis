@@ -59,6 +59,13 @@ Outil `image` de Clawd (Gemini puis site ChatGPT) avec une planche ou une salle 
 ## 11. Marocain, Allemand, Confiserie (assets/r17, r18, r19)
 
 Marocain : tajine, couscous, harira, pastilla, dattes, msemen, cornes de gazelle, briouates, kefta. Salle : zellige bleu et vert, arches, lanternes ciselées.
-Allemand : bretzel, bière, saucisse, chapeau tyrolien (à la place de la choucroute, sa saucisse se confondait avec la saucisse), schnitzel, strudel, forêt-noire, pommes de terre, cœur en pain d'épices. Salle provisoire : celle de la Crêperie.
-Confiserie : sucette arc-en-ciel, barbe à papa, oursons, guimauves, sucre d'orge, réglisse, dragées, chocolat, caramel. Salle provisoire : celle du Glacier.
+Allemand : bretzel, bière, saucisse, chapeau tyrolien (à la place de la choucroute, sa saucisse se confondait avec la saucisse), schnitzel, strudel, forêt-noire, pommes de terre, cœur en pain d'épices. Salle : brasserie bavaroise, bois sombre, losanges bleus et blancs, lustre en bois de cerf.
+Confiserie : sucette arc-en-ciel, barbe à papa, oursons, guimauves, sucre d'orge, réglisse, dragées, chocolat, caramel. Salle : rayures rose et blanc, bocaux de bonbons.
 Planches et salle marocaine : outil `image` via le site ChatGPT (connecté dans l'Edge de l'agent), une planche déjà faite en `refs`. Le forfait gratuit de ChatGPT s'arrête après environ 5 images par jour.
+
+## 12. Café, Barbecue, Antillais (assets/r20, r21, r22)
+
+Café : cappuccino, café glacé, cookie, muffin myrtilles, cheesecake fraise, bagel, matcha, brownie, roulé à la cannelle. Salle : briques rouges, ardoise vide, machine à expresso en cuivre.
+Barbecue : travers de porc, épi de maïs, coleslaw, haricots sauce tomate, pain de maïs, limonade, sauce barbecue, pomme de terre au four, cornichons. Salle : planches de bois, fumoir, chapeau de cowboy, nappes à carreaux.
+Antillais : accras, poulet boucané, riz haricots rouges, punch, fruit de la passion, papaye, flan coco, canne à sucre, chausson jamaïcain. Salle : bois turquoise et jaune, volets sur la mer, madras (faite par le site ChatGPT).
+Outil `image`, planche ou salle marocaine (r17) en `refs`. Gemini : 7 images avant la fin du quota de la semaine.
