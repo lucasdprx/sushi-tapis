@@ -69,3 +69,10 @@ Café : cappuccino, café glacé, cookie, muffin myrtilles, cheesecake fraise, b
 Barbecue : travers de porc, épi de maïs, coleslaw, haricots sauce tomate, pain de maïs, limonade, sauce barbecue, pomme de terre au four, cornichons. Salle : planches de bois, fumoir, chapeau de cowboy, nappes à carreaux.
 Antillais : accras, poulet boucané, riz haricots rouges, punch, fruit de la passion, papaye, flan coco, canne à sucre, chausson jamaïcain. Salle : bois turquoise et jaune, volets sur la mer, madras (faite par le site ChatGPT).
 Outil `image`, planche ou salle marocaine (r17) en `refs`. Gemini : 7 images avant la fin du quota de la semaine.
+
+## 13. Ramen, Hawaïen, Boulangerie (assets/r23, r24, r25)
+
+Ramen : ramen, gyozas, onigiri, takoyakis, ramune, dangos, edamame, taiyaki, karaage. Salle provisoire : celle du Coréen.
+Hawaïen : poke bowl, ananas, collier de fleurs, musubi, glace pilée arc-en-ciel, brochette, cocktail coco, ukulélé, hibiscus. Salle provisoire : celle de l'Antillais.
+Boulangerie : baguette, pain de campagne, pain au chocolat, brioche, pain aux raisins, fougasse, chouquettes, jambon-beurre, tarte au citron. Tout est orangé, illisible en colonne : à remplacer par un restaurant Russe (bortsch, blinis caviar, pelmeni, matriochka, samovar, pirojki, salade olivier, toque en fourrure, thé à la confiture). Salle provisoire : celle de la Pâtisserie.
+Planches faites par le site ChatGPT (Gemini à court), planche Ramen en `refs` pour les deux autres.
