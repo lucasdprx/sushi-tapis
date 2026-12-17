@@ -70,9 +70,16 @@ Barbecue : travers de porc, épi de maïs, coleslaw, haricots sauce tomate, pain
 Antillais : accras, poulet boucané, riz haricots rouges, punch, fruit de la passion, papaye, flan coco, canne à sucre, chausson jamaïcain. Salle : bois turquoise et jaune, volets sur la mer, madras (faite par le site ChatGPT).
 Outil `image`, planche ou salle marocaine (r17) en `refs`. Gemini : 7 images avant la fin du quota de la semaine.
 
-## 13. Ramen, Hawaïen, Boulangerie (assets/r23, r24, r25)
+## 13. Ramen, Hawaïen, Russe (assets/r23, r24, r25)
 
-Ramen : ramen, gyozas, onigiri, takoyakis, ramune, dangos, edamame, taiyaki, karaage. Salle provisoire : celle du Coréen.
-Hawaïen : poke bowl, ananas, collier de fleurs, musubi, glace pilée arc-en-ciel, brochette, cocktail coco, ukulélé, hibiscus. Salle provisoire : celle de l'Antillais.
-Boulangerie : baguette, pain de campagne, pain au chocolat, brioche, pain aux raisins, fougasse, chouquettes, jambon-beurre, tarte au citron. Tout est orangé, illisible en colonne : à remplacer par un restaurant Russe (bortsch, blinis caviar, pelmeni, matriochka, samovar, pirojki, salade olivier, toque en fourrure, thé à la confiture). Salle provisoire : celle de la Pâtisserie.
-Planches faites par le site ChatGPT (Gemini à court), planche Ramen en `refs` pour les deux autres.
+Ramen : ramen, gyozas, onigiri, takoyakis, ramune, dangos, edamame, taiyaki, karaage. Salle : bar à ramen, lanternes rouges, noren bleus.
+Hawaïen : poke bowl, ananas, collier de fleurs, musubi, glace pilée arc-en-ciel, brochette, cocktail coco, ukulélé, hibiscus. Salle : paillote en bambou ouverte sur la plage.
+Russe : bortsch, blinis caviar, pelmeni, matriochka, samovar, pirojki, salade olivier, chapka, thé à la confiture. Salle : isba en rondins, poêle en faïence peinte.
+D'abord une Boulangerie (src_food_boulangerie.png) : tout orangé, illisible en colonne, remplacée par le Russe.
+
+## 14. Péruvien, Brunch, Fête foraine (assets/r26, r27, r28)
+
+Péruvien : ceviche, lomo saltado, soda jaune, chicha morada, maïs violet, lama en peluche, causa, picarones, bonnet andin. Salle : adobe ocre, tissus andins, fenêtre sur les montagnes.
+Brunch : toast avocat, œuf au plat, jus d'orange, smoothie bowl, gaufre fraises, bacon, salade de fruits, yaourt granola, chocolat chaud. Salle provisoire : celle du Café.
+Fête foraine : pop-corn, pomme d'amour, hot-dog, ballon cœur, gaufre, granité bleu, beignet, lapin en peluche, moulin à vent. Salle provisoire : celle du Glacier.
+Planches : site ChatGPT, planche Ramen (r23) en `refs`. Si le site ChatGPT est « refusé » (WinError 10061), ouvrir d'abord chatgpt.com avec browser_open.
